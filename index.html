@@ -253,6 +253,7 @@ pre.paper{overflow:hidden}
     <div class="col" style="gap:6px"><div id="cyFig"></div><div id="cyWave"></div></div>
     <div class="col" style="gap:12px">
       <div class="row"><button class="btn" id="cyOE1">OE = 1 · output scritto</button><button class="btn" id="cyOE0">OE = 0 · solo lettura</button></div>
+      <p class="cap" style="min-height:0;font-size:15px;line-height:1.4"><b>A cosa serve OE.</b> Non lo genera il DLX: è un bit di stato della rete, per esempio il FFD toggle del 16 gen 2026, che cambia a ogni lettura. Dice se il prossimo trasferimento deve scrivere anche l'output. Entra nell'AND <span class="sig">CS_OUT = CS_INPUT·OE</span> e nella formula di INT_DLX (3 feb, 23 dic, 16 gen): con OE = 1 il DLX viene interrotto solo quando anche l'output è vuota.</p>
       <div style="font:700 24px 'Space Grotesk'" id="cyT"></div>
       <p class="cap" id="cyTxt" style="min-height:0"></p>
       <div class="why" id="cyWhy"></div>
