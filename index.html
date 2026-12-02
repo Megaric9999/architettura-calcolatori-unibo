@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reti DLX passo passo</title>
-<meta name="description" content="Presentazione interattiva sulle reti DLX per l'esame di Architettura dei calcolatori (Calcolatori Elettronici T), Ingegneria Informatica, Universit&agrave; di Bologna.">
+<meta name="description" content="Presentazione interattiva sulle reti di interfacciamento del DLX - Architettura dei calcolatori, Ingegneria Informatica, Università di Bologna (prof. Stefano Mattoccia)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -160,10 +160,7 @@ pre.paper{overflow:hidden}
 #bar .keys{font-size:13px;opacity:.9;white-space:nowrap}
 @media(max-width:720px){#bar .lbl,#bar .keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
-<div id="vp"><div id="stage">
+</style></head><body><div id="vp"><div id="stage">
 
 <!-- 1 COVER -->
 <section class="slide" id="s-intro" data-t="Il sistema completo">
@@ -251,14 +248,16 @@ pre.paper{overflow:hidden}
 
 <!-- 6 CICLO -->
 <section class="slide" id="s-cycle" data-t="Trasferimento contemporaneo">
-  <div class="hd"><h2>Il trucco: un ciclo di bus, tre porte</h2><p>"Contemporaneamente" = la porta in output scrive <b>durante la lettura</b>: <span class="sig">WR = MEMRD</span>, <span class="sig">CS = CS_INPUT·OE</span>, dato dalla rete. Clicca <span class="sig">OE</span> nello schema.</p></div>
-  <div class="body c2">
-    <div class="col"><div id="cyFig"></div></div>
-    <div class="col">
-      <div style="font:700 24px 'Space Grotesk'" id="cyT"></div><p class="cap" id="cyTxt" style="min-height:0"></p>
+  <div class="hd"><h2>Il trucco: un ciclo di bus, tre porte</h2><p>Una sola LHU legge IN_0 e IN_1 <b>e intanto</b> scrive l'output con il byte di PREV. Basta collegare la porta in output con <span class="sig">WR = MEMRD</span> e <span class="sig">CS = CS_INPUT·OE</span>. Segui il ciclo passo per passo.</p></div>
+  <div class="body c2" style="gap:28px">
+    <div class="col" style="gap:6px"><div id="cyFig"></div><div id="cyWave"></div></div>
+    <div class="col" style="gap:12px">
+      <div class="row"><button class="btn" id="cyOE1">OE = 1 · output scritto</button><button class="btn" id="cyOE0">OE = 0 · solo lettura</button></div>
+      <div style="font:700 24px 'Space Grotesk'" id="cyT"></div>
+      <p class="cap" id="cyTxt" style="min-height:0"></p>
       <div class="why" id="cyWhy"></div>
-      <div class="row"><button class="btn" id="cyPrev">‹ Indietro</button><button class="btn pri" id="cyNext">Passo successivo ›</button></div>
       <table class="tt" id="cyTT"></table>
+      <div class="row"><button class="btn" id="cyPrev">‹ Indietro</button><button class="btn pri" id="cyNext">Passo successivo ›</button></div>
     </div>
   </div>
 </section>
@@ -625,38 +624,76 @@ $('#hsPrev').onclick=()=>{hsStep=Math.max(0,hsStep-1);drawHS()};$('#hsNext').onc
 
 /* ===== BUS CYCLE ===== */
 let cyP=0,cyOE=1;
-const cyTx=[['Fetch','Il DLX preleva LHU R21,0x0002(R20): le porte non sono coinvolte.'],['Indirizzo','BA = 60000002h, half-word a offset 2 → BE3·BE2.'],['Decodifica','BA31*·BA30·BA29 = 1 → CS_INPUT = 1; con OE = 1 anche il CS della porta output.'],
- ['MEMRD = 1','Le porte input guidano BD; nello stesso istante la porta output (WR = MEMRD) prende PREV.'],['Fine ciclo','MEMRD* sale: i FFD campionano PREV ← BD[23..16] e OE ← EQUAL.']];
-function drawCy(){const p=cyP,oe=cyOE,on=(ps,needOE)=>ps.includes(p)&&(!needOE||oe);const c=(ps,ne)=>on(ps,ne)?'w1':'w0',d=(ps,ne)=>on(ps,ne)?'wd':'w0';
- let s=`<svg viewBox="0 0 980 440" role="img" aria-label="Ciclo di lettura con scrittura contemporanea">`;
- s+=`<rect class="box" x="20" y="150" width="110" height="230" rx="8"/><text x="75" y="273" text-anchor="middle" class="t2">DLX</text>`;
- s+=`<path class="w ${c([1,2,3,4])} bus" d="M130 175H160V55H200"/><text x="140" y="20" class="halo" style="${p>=1?'fill:var(--hi)':''}">60000002h · BE3·BE2</text>`;
- s+=`<rect class="g ${p>=2?'on':''}" x="200" y="30" width="130" height="50" rx="6"/><text x="265" y="61" text-anchor="middle">Decoder</text>`;
- s+=`<path class="w ${c([2,3,4])}" d="M330 55H900M445 55V150M625 55V150M805 55V66"/><text x="340" y="45" class="lb halo">CS_INPUT</text>`;
- s+=`<path class="w ${c([3])}" d="M130 210H175V118H900M470 118V150M650 118V150M870 118V150"/><text x="200" y="110" class="lb halo">MEMRD</text>`;
- s+=`<path class="w ${oe?'w1':'w0'}" d="M915 78H825"/><g class="inp ${oe?'on':''}" data-oe="1" role="button"><rect x="915" y="60" width="58" height="36" rx="7"/><text x="944" y="84" text-anchor="middle">OE=${oe}</text></g>`;
- s+=`<rect class="g ${on([2,3,4],1)?'on':''}" x="785" y="66" width="40" height="26" rx="4"/><text x="805" y="85" text-anchor="middle" style="font-size:14px">&amp;</text>`;
- s+=`<path class="w ${c([2,3,4],1)}" d="M805 92V150"/>`;
- [[380,'INPUT_PORT_0',435,462],[560,'INPUT_PORT_1',615,642]].forEach(([x,t,c1,c2])=>{s+=`<rect class="prt ${p===3?'':''}" x="${x}" y="150" width="140" height="90" rx="6"/><text x="${x+70}" y="205" text-anchor="middle" class="dk">${t}</text><text x="${x+52}" y="172" class="lb dk" text-anchor="middle" style="fill:#111">CS</text><text x="${x+90}" y="172" class="lb dk" text-anchor="middle" style="fill:#111">RD</text>`});
- s+=`<rect class="prt" x="750" y="150" width="160" height="90" rx="6" style="${on([3],1)?'stroke:var(--hi);stroke-width:4':''}"/><text x="830" y="205" text-anchor="middle" class="dk">OUTPUT_PORT</text><text x="805" y="172" text-anchor="middle" class="lb" style="fill:#111">CS</text><text x="870" y="172" text-anchor="middle" class="lb" style="fill:#111">WR</text>`;
- s+=`<path class="w ${d([3])}" d="M450 240V320H130"/><text x="140" y="310" class="lb halo">BD[23..16]</text>`;
- s+=`<path class="w ${d([3])}" d="M630 240V362H130"/><text x="140" y="352" class="lb halo">BD[31..24]</text>`;
- s+=`<path class="w ${p===4?'w1':'w0'}" d="M450 320H735V378H760"/>`;
- s+=`<rect class="ffd ${p===4?'flash':''}" x="760" y="345" width="150" height="66" rx="6"/><text x="835" y="373" text-anchor="middle" class="dk">PREV[7..0]</text><text x="835" y="396" text-anchor="middle" class="lb" style="fill:#111">FFD×8 · MEMRD*</text>`;
- s+=`<path class="w ${c([3],1)}" d="M835 345V240"/><text x="845" y="300" class="lb halo">D ← PREV</text>`;
- s+=`<path class="w ${d([3],1)}" d="M910 195H970"/><text x="918" y="186" class="lb halo">EXT</text>`;
- $('#cyFig').innerHTML=s+'</svg>';$('#cyT').textContent='Fase '+(p+1)+' / 5 · '+cyTx[p][0];$('#cyTxt').textContent=cyTx[p][1]+(p===3&&!oe?' Con OE = 0 la porta output resta ferma.':'');
- const cw=[`Anche il fetch è una lettura (MEMRD = 1), ma dall'EPROM: CS_INPUT = 0, quindi porte e FFD restano fermi. Per questo ogni pezzo della rete è filtrato con CS_INPUT.`,
-  `L'indirizzo dice al decoder chi parla, i BE quali lane: half-word a offset 2 → i byte delle due porte viaggiano su BD[31..16].`,
-  oe?`CS_OUT = CS_INPUT·OE = 1: in questo trasferimento anche la porta in output partecipa.`:`CS_OUT = CS_INPUT·OE = 0: la rete ha deciso (OE = 0) che stavolta l'output non viene scritto.`,
-  oe?`Una sola LHU fa tre cose: legge IN_0 e IN_1 e scrive l'output, perché il suo WR è MEMRD. Il dato per l'output non viene da BD (lì ci sono i byte letti) ma da PREV.`:`La lettura avviene normalmente; MEMRD arriva anche al WR dell'output, ma senza CS la porta ignora il segnale.`,
-  `Il fronte di MEMRD* è l'istante in cui i dati su BD sono sicuramente stabili: i FFD li salvano ora, così al trasferimento dopo PREV contiene "il byte letto prima".`][p];
- $('#cyWhy').innerHTML='<b>Perché</b>'+esc(cw);
- $('#cyPrev').disabled=p===0;$('#cyNext').disabled=p===4;
- const v={CS_INPUT:p>=2?1:0,MEMRD:p===3?1:0,OE:oe,'CS_OUT = CS_INPUT·OE':p>=2?oe:0,'WR_OUT = MEMRD':p===3?1:0};
- $('#cyTT').innerHTML='<thead><tr><th style="text-align:left">Segnale</th><th>Valore</th></tr></thead><tbody>'+Object.entries(v).map(([k,x])=>`<tr class="${x?'cur':''}"><td style="text-align:left">${k}</td><td>${x}</td></tr>`).join('')+'</tbody>'}
-$('#cyNext').onclick=()=>{cyP=Math.min(4,cyP+1);drawCy()};$('#cyPrev').onclick=()=>{cyP=Math.max(0,cyP-1);drawCy()};
+/* forme d'onda del ciclo: fetch (0.8-2.2) e poi la LHU a 60000002h (4.5-9.5) */
+const CYS=oe=>[['MEMRD',[[0,0],[0.8,1],[2.2,0],[5.5,1],[8.5,0]]],['CS_INPUT',[[0,0],[4.5,1],[9.5,0]]],['OE',[[0,oe]]],
+ ['CS_OUT',oe?[[0,0],[4.5,1],[9.5,0]]:[[0,0]]],['WR_OUT',[[0,0],[0.8,1],[2.2,0],[5.5,1],[8.5,0]]],
+ ['BD',[[0,'Z'],[1.1,'istruzione'],[2.2,'Z'],[6,'IN_1 | IN_0'],[8.5,'Z']]],['PREV',[[0,'byte prec.'],[8.5,'IN_0']]]];
+const CYST=[{t:0.3,ti:'Il problema',who:'',hl:[]},{t:1.6,ti:'Fetch dell\'istruzione',who:'il DLX',hl:['DLX']},
+ {t:4.9,ti:'Indirizzo e decodifica',who:'il decoder',hl:['DEC','AND']},{t:7,ti:'MEMRD = 1: tutto nello stesso istante',who:'le tre porte',hl:['IN0','IN1','OUT']},
+ {t:8.9,ti:'Fine ciclo: i FFD salvano',who:'i flip-flop',hl:['PREV']},{t:11,ti:'Risultato',who:'',hl:[]}];
+const cyText=(p,oe)=>[
+ ['La traccia del 3 febbraio 2026 chiede di leggere IN_0 e IN_1 e, contemporaneamente, inviare all\'output il byte letto in precedenza.',
+  'Via software servirebbero due cicli di bus (LHU per leggere, poi SB per scrivere) e il dato passerebbe dal DLX. "Contemporaneamente" significa nello stesso ciclo: deve farlo la rete.'],
+ ['Il DLX legge dall\'EPROM l\'istruzione LHU R21,0x0002(R20): MEMRD = 1, quindi anche il WR dell\'output vale 1, ma CS_INPUT = 0.',
+  'Ogni lettura alza MEMRD, anche il fetch. Se il CS dell\'output fosse solo OE, la porta scriverebbe a ogni istruzione: per questo è CS_INPUT·OE.'],
+ [`Il DLX esegue la LHU: BA = 60000002h, BE3·BE2. Il decoder alza CS_INPUT e l'AND dà CS_OUT = CS_INPUT·OE = ${oe}. MEMRD è ancora 0.`,
+  oe?'OE = 1: la rete ha deciso che in questo trasferimento anche l\'output va scritto.':'OE = 0: questa volta l\'output non partecipa e CS_OUT resta 0.'],
+ [oe?'IN_1 e IN_0 mettono i loro byte su BD[31..24] e BD[23..16], verso il DLX. Nello stesso istante l\'output vede CS = 1 e WR = MEMRD = 1: scrive il byte di PREV.'
+   :'IN_1 e IN_0 mettono i loro byte su BD, verso il DLX. L\'output vede WR = MEMRD = 1 ma CS = 0: non scrive.',
+  'Il dato dell\'output non viene da BD (lì ci sono i byte appena letti, diretti al DLX) ma dal registro PREV della rete. Così un solo ciclo sposta dati in due direzioni.'],
+ [`MEMRD torna a 0, cioè MEMRD* sale: i FFD salvano PREV ← BD[23..16] (IN_0) e OE ← EQUAL.${oe?' La porta output chiude la scrittura: OBF = 1, INT_OUTPUT = 0.':''}`,
+  'A fine ciclo i dati su BD sono sicuramente stabili: è il momento giusto per salvarli. Il byte messo in PREV sarà quello da inviare al trasferimento successivo.'],
+ [`Una sola istruzione ha letto IN_0 e IN_1${oe?', scritto l\'output':''} e aggiornato la rete.`,
+  'Sul foglio: OUTPUT_PORT con CS = CS_INPUT·OE, WR = MEMRD, D = PREV. Nell\'handler basta la LHU: nessuna SB per l\'output.']][p];
+const arrow=(x,y,d,col)=>{const p={l:`M${x} ${y}l13 -8v16z`,r:`M${x} ${y}l-13 -8v16z`,u:`M${x} ${y}l-8 13h16z`,d:`M${x} ${y}l-8 -13h16z`}[d];return`<path d="${p}" fill="${col}"/>`};
+function drawWave(host,S,steps,cur,chg,attr){const W=900,Lx=120,rh=40,T=30,H=T+S.length*rh+6,X=t=>Lx+t/12*(W-Lx-16),st=steps[cur];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramma temporale"><rect x="${X(st.t)-1.5}" y="22" width="3" height="${H-22}" fill="var(--hi)"/>`;
+ steps.forEach((p,k)=>{s+=`<g class="hot" ${attr}="${k}" style="cursor:pointer"><circle cx="${X(p.t)}" cy="13" r="11" fill="${k===cur?'var(--hi)':'var(--zone)'}" stroke="${k===cur?'var(--hi)':'var(--co)'}" stroke-width="1.5"/><text x="${X(p.t)}" y="18" text-anchor="middle" style="font-size:13px;${k===cur?'fill:#111':'fill:var(--co)'}">${k+1}</text></g>`});
+ S.forEach(([nm,seg],k)=>{const y0=T+k*rh,hi=y0+5,lo=y0+30,hl=chg(nm),col=hl?'var(--hi)':'var(--co)';
+  s+=`<text x="4" y="${y0+22}" style="font-size:14px;${hl?'fill:var(--hi)':''}">${nm}</text>`;
+  if(typeof seg[0][1]==='number'){let d='';seg.forEach(([t,v],i)=>{const x=X(t),yy=v?hi:lo;d+=i?` H${x} V${yy}`:`M${x} ${yy}`});s+=`<path d="${d} H${X(12)}" fill="none" stroke="${col}" stroke-width="${hl?4.5:2.5}"/>`}
+  else seg.forEach(([t,v],i)=>{const x1=X(t),x2=X(i<seg.length-1?seg[i+1][0]:12),mid=(hi+lo)/2;
+   s+=v!=='Z'?`<path d="M${x1} ${mid}L${x1+6} ${hi}H${x2-6}L${x2} ${mid}L${x2-6} ${lo}H${x1+6}Z" fill="color-mix(in srgb,${col} 18%,transparent)" stroke="${col}" stroke-width="2.5"/>${x2-x1>70?`<text x="${(x1+x2)/2}" y="${mid+5}" text-anchor="middle" style="font-size:13px">${v}</text>`:''}`:`<path d="M${x1} ${mid}H${x2}" stroke="var(--lo)" stroke-width="2" stroke-dasharray="5 5"/>`})});
+ host.innerHTML=s+'</svg>'}
+function drawCy(){const oe=cyOE,st=CYST[cyP],pv=cyP?CYST[cyP-1]:null,S=CYS(oe);
+ const cur={},prev={};S.forEach(([nm,seg])=>{cur[nm]=hsAt(seg,st.t);prev[nm]=pv?hsAt(seg,pv.t):cur[nm]});
+ const chg=nm=>!!pv&&cur[nm]!==prev[nm];
+ const mem=cur.MEMRD,cs=cur.CS_INPUT,cso=cur.CS_OUT,rd=cur.BD!=='Z'&&cs===1,wrOut=cso&&mem,done=cyP>=4&&oe;
+ const hl=id=>st.hl.includes(id)?'stroke:var(--hi);stroke-width:5':'';
+ const lab=(x,y,t,c)=>`<text x="${x}" y="${y}" class="lb halo" style="${c?'fill:var(--hi);font-weight:800':''}">${t}</text>`;
+ const port=(id,x,w,nm,c1x,c2x,c2,sub)=>`<rect class="prt" x="${x}" y="150" width="${w}" height="80" rx="6" style="${hl(id)}"/><text x="${c1x}" y="168" text-anchor="middle" class="lb" style="fill:#111">CS</text><text x="${c2x}" y="168" text-anchor="middle" class="lb" style="fill:#111">${c2}</text><text x="${x+w/2}" y="196" text-anchor="middle" class="dk">${nm}</text><text x="${x+w/2}" y="218" text-anchor="middle" class="lb" style="fill:#111">${sub}</text>`;
+ const bus=cyP>=1&&cyP<=4;
+ let s=`<svg viewBox="0 0 960 330" role="img" aria-label="Ciclo di lettura con scrittura contemporanea">`;
+ s+=`<rect class="box" x="20" y="30" width="130" height="270" rx="10" style="${hl('DLX')}"/><text x="85" y="150" text-anchor="middle" class="t2">DLX</text><text x="85" y="178" text-anchor="middle" class="lb">${cyP===1?'fetch':bus?'LHU R21,…':''}</text>`;
+ s+=`<path class="w ${bus?'wd':'wu'} bus" d="M150 60H200"/>`+lab(200,26,cyP===1?'BA = indirizzo dell\'istruzione':cyP>=2&&bus?'BA = 60000002h · BE3·BE2':'BA · BE',chg('CS_INPUT')||cyP===1);
+ s+=`<rect class="g ${cs?'on':''}" x="200" y="38" width="120" height="44" rx="6" style="${hl('DEC')}"/><text x="260" y="65" text-anchor="middle">Decoder</text>`;
+ s+=`<path class="w w${cs}" d="M320 60H738V112M400 60V150M560 60V150"/>`+lab(330,52,'CS_INPUT = '+cs,chg('CS_INPUT'));
+ s+=`<path class="w w${mem}" d="M150 100H850V150M470 100V150M630 100V150"/>`+lab(160,92,'MEMRD = '+mem,chg('MEMRD'));
+ s+=`<path class="w w${oe}" d="M875 76H752V112"/><g class="inp ${oe?'on':''}" data-oe="1" role="button" aria-label="OE = ${oe}, clicca per cambiare"><rect x="875" y="60" width="78" height="32" rx="7"/><text x="914" y="81" text-anchor="middle">OE = ${oe}</text></g>`;
+ s+=`<path d="M731 112V124A14 14 0 0 0 759 124V112Z" class="g ${cso?'on':''}" style="${hl('AND')}"/><text x="745" y="125" text-anchor="middle" style="font-size:12px">&amp;</text>`;
+ s+=`<path class="w w${cso}" d="M745 138V150"/>`+lab(762,146,'CS_OUT = '+cso,chg('CS_OUT'));
+ s+=lab(856,128,'WR',chg('WR_OUT'));
+ s+=port('IN1',380,130,'IN_1',400,470,'RD',rd?'→ BD[31..24]':'');
+ s+=port('IN0',540,130,'IN_0',560,630,'RD',rd?'→ BD[23..16]':'');
+ s+=port('OUT',720,150,'OUTPUT',745,850,'WR',wrOut?'scrive PREV':done?'OBF = 1':'');
+ s+=`<path class="w ${rd?'wd':'wu'}" d="M445 230V262H150"/>`+arrow(150,262,'l',rd?'var(--co)':'var(--lo)')+lab(165,254,'BD[31..24]'+(rd?' = IN_1':''),chg('BD'));
+ s+=`<path class="w ${rd?'wd':'wu'}" d="M605 230V290H150M605 290H720"/>`+arrow(150,290,'l',rd?'var(--co)':'var(--lo)')+lab(165,282,'BD[23..16]'+(rd?' = IN_0':''),chg('BD'));
+ s+=`<rect class="ffd ${cyP===4?'flash':''}" x="720" y="262" width="150" height="56" rx="6" style="${hl('PREV')}"/><text x="795" y="285" text-anchor="middle" class="dk">PREV = ${cur.PREV}</text><text x="795" y="307" text-anchor="middle" class="lb" style="fill:#111">clock MEMRD*</text>`;
+ s+=`<path class="w ${wrOut?'wd':'w0'}" d="M795 262V230"/>`+arrow(795,230,'u',wrOut?'var(--co)':'var(--lo)')+lab(803,252,'D',wrOut);
+ s+=`<path class="w ${done?'wd':'wu'}" d="M870 190H945"/>`+arrow(945,190,'r',done?'var(--co)':'var(--lo)')+lab(880,180,'EXT #2',done);
+ $('#cyFig').innerHTML=s+'</svg>';
+ drawWave($('#cyWave'),S,CYST,cyP,chg,'data-cy');
+ const [what,why]=cyText(cyP,oe);
+ $('#cyT').textContent=`${cyP+1} / ${CYST.length} · ${st.ti}`;
+ $('#cyTxt').innerHTML=(st.who?`<b>${/^(le|i) /.test(st.who)?'Agiscono':'Agisce'} ${st.who}.</b> `:'')+esc(what);
+ $('#cyWhy').innerHTML='<b>Perché</b>'+esc(why);
+ $('#cyTT').innerHTML='<thead><tr><th style="text-align:left">Segnale</th><th>prima</th><th class="sep">adesso</th></tr></thead><tbody>'+S.map(([nm])=>`<tr class="${chg(nm)?'cur':''}" style="cursor:default"><td style="text-align:left">${nm}</td><td>${pv?prev[nm]:'—'}</td><td class="sep">${cur[nm]}</td></tr>`).join('')+'</tbody>';
+ $('#cyOE1').setAttribute('aria-pressed',String(!!oe));$('#cyOE0').setAttribute('aria-pressed',String(!oe));
+ $('#cyPrev').disabled=cyP===0;$('#cyNext').disabled=cyP===CYST.length-1}
+$('#cyNext').onclick=()=>{cyP=Math.min(CYST.length-1,cyP+1);drawCy()};$('#cyPrev').onclick=()=>{cyP=Math.max(0,cyP-1);drawCy()};
+$('#cyOE1').onclick=()=>{cyOE=1;drawCy()};$('#cyOE0').onclick=()=>{cyOE=0;drawCy()};
 $('#cyFig').onclick=e=>{if(e.target.closest('[data-oe]')){cyOE^=1;drawCy()}};
+$('#cyWave').onclick=e=>{const g=e.target.closest('[data-cy]');if(g){cyP=+g.dataset.cy;drawCy()}};
 
 /* ===== FFD + MUX ===== */
 let ffv='tog',ffQ=0,ffCS=1,ffBD=0x5A,ffH=[];
@@ -948,5 +985,4 @@ renderMap();beSt.go();drawHS();drawCy();setVariant('tog');drawH();lhi();drawEx()
 const i0=idxOf(location.hash.slice(1));go(i0>0?i0:0);
 }
 </script>
-</body>
-</html>
+</body></html>
