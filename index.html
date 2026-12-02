@@ -135,6 +135,14 @@ pre.paper{overflow:hidden}
 .dot.ko{background:var(--ad);border-color:var(--ad);color:#fff}
 .dot:disabled{opacity:.45;cursor:default}
 .fb-ok b{color:var(--ok)!important}
+.mrow{display:grid;grid-template-columns:118px repeat(4,minmax(0,1fr));gap:5px;align-items:stretch}
+.mrow+.mrow{margin-top:5px}
+.mrow>div{border:1.5px solid var(--line);border-radius:7px;padding:5px 4px;text-align:center;font:600 15px 'JetBrains Mono',monospace;background:var(--bg)}
+.mrow .h{border:0;background:none;color:var(--mute);font-size:13px;padding:0}
+.mrow .rl{text-align:left;border:0;background:none;color:var(--mute);font-size:13px;padding:5px 0}
+.mrow .use{background:var(--hi);border-color:var(--hi);color:#111}
+.mrow .bad{border:2.5px dashed var(--ad);color:var(--ad);background:color-mix(in srgb,var(--ad) 10%,var(--bg))}
+.mrow .spill{background:var(--ad);border-color:var(--ad);color:#fff}
 /* bottom bar */
 #bar{position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom,0px));padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#1238d6;color:#fff;display:flex;align-items:center;gap:12px}
 #bar button.nav{width:44px;height:42px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font:700 20px Inter;cursor:pointer;flex:none}
@@ -216,8 +224,8 @@ pre.paper{overflow:hidden}
 <section class="slide" id="s-banks" data-t="Byte enable e banchi">
   <div class="hd"><h2>Passo 3 · Byte enable e 4 banchi</h2><p>Il DLX non emette BA1 e BA0: insieme alla dimensione dell'accesso diventano BE3..BE0, che accendono solo i banchi (e le lane di BD) coinvolti.</p></div>
   <div class="body c2">
-    <div class="col"><div id="beSim"></div><div class="row" id="beCtl"></div></div>
-    <div class="col"><p class="cap" id="beCap"></p><div id="beTT"></div><div class="panel" id="beBanks" style="font-size:17px"></div></div>
+    <div class="col"><div id="beSim"></div><div class="row" id="beCtl"></div><div class="panel" id="beBanks" style="font-size:16px;padding:10px 14px"></div></div>
+    <div class="col"><p class="cap" id="beCap" style="min-height:0"></p><div class="why" id="beExp"></div><div id="beRows"></div><div id="beTT"></div></div>
   </div>
 </section>
 
@@ -522,6 +530,18 @@ function drawBE(){const sh=beSt.shown,r=beOf(BE.a1,BE.a0,BE.sz),lanes=['BD[7..0]
  const rows=[[0,0],[0,1],[1,0],[1,1]],cr=BE.a1*2+BE.a0;
  $('#beTT').innerHTML=`<table class="tt"><thead><tr><th>A1</th><th>A0</th><th class="sep">BE3</th><th>BE2</th><th>BE1</th><th>BE0</th></tr></thead><tbody>${rows.map((rw,i)=>{const o=beOf(rw[0],rw[1],BE.sz);return`<tr data-r="${i}" class="${i===cr&&sh>=3?'cur':''} ${o.ok?'':'bad'}"><td>${rw[0]}</td><td>${rw[1]}</td>${o.ok?[3,2,1,0].map((b,k)=>`<td class="${k?'':'sep'}">${o.be[b]}</td>`).join(''):'<td class="sep" colspan="4">non allineato</td>'}</tr>`}).join('')}</tbody></table>`;
  const szn={1:'byte (LBU/SB)',2:'half-word (LHU/SH)',4:'word (LW/SW)'}[BE.sz];
+ const s0=BE.sz,ab=`${BE.a1}${BE.a0}`,ln=(a,b)=>`BD[${8*b+7}..${8*a}]`;
+ let mr=`<div class="mrow"><div class="h"></div>${[3,2,1,0].map(b=>`<div class="h">banco ${b}<br>${ln(b,b)}</div>`).join('')}</div>`;
+ [0,1].forEach(rw=>{mr+=`<div class="mrow"><div class="rl">riga ${rw?'k+1':'k'}<br>BA[31..2]=${rw?'k+1':'k'}</div>${[3,2,1,0].map(b=>{const by=rw*4+b,inA=by>=cr&&by<cr+s0;return`<div class="${inA?(r.ok?'use':by>=4?'spill':'bad'):''}">4k+${by}</div>`}).join('')}</div>`});
+ $('#beRows').innerHTML=mr;
+ let ex;
+ if(s0===1)ex=`<b>Byte · A1A0 = ${ab}</b>Un byte occupa un solo banco, quindi entra sempre in una riga: va bene con qualunque A1A0. Qui sta nel banco ${cr}: si attiva solo BE${cr} e il dato viaggia su ${ln(cr,cr)}.`;
+ else if(s0===2)ex=r.ok?`<b>Half-word · A1A0 = ${ab}</b>2 byte in due banchi vicini della stessa riga, a partire da un banco pari (A0 = 0). A1 sceglie la metà: qui banchi ${cr+1}-${cr} → BE${cr+1}·BE${cr}, dato su ${ln(cr,cr+1)}.`
+  :cr===1?`<b>Half-word · A1A0 = 01 → non allineata</b>Starebbe nei banchi 2-1 della stessa riga, ma l'indirizzo non è multiplo di 2. Il DLX vuole ogni dato allineato alla sua dimensione: questo accesso non esiste.`
+  :`<b>Half-word · A1A0 = 11 → non allineata</b>Partirebbe dal banco 3 e il secondo byte finirebbe nella riga k+1 (in rosso). In un ciclo il DLX emette un solo BA[31..2]: non può prendere due righe.`;
+ else ex=r.ok?`<b>Word · A1A0 = 00</b>4 byte = tutti e 4 i banchi della stessa riga. Per occuparla tutta deve partire dal banco 0, cioè da un indirizzo multiplo di 4: BE3·BE2·BE1·BE0, dato su BD[31..0] in un solo ciclo.`
+  :`<b>Word · A1A0 = ${ab} → non allineata</b>Partendo dal banco ${cr}, ${cr===1?'l\'ultimo byte finirebbe':'gli ultimi '+cr+' byte finirebbero'} nella riga k+1 (in rosso). Un ciclo indirizza una sola riga (un solo BA[31..2]), quindi la word deve stare a un indirizzo multiplo di 4.`;
+ $('#beExp').className=r.ok?'why':'err';$('#beExp').innerHTML=ex;
  $('#beCap').innerHTML=r.ok?`Accesso ${szn} a offset ${cr}: attivi <span class="sig">${[3,2,1,0].filter(i=>r.be[i]).map(i=>'BE'+i).join('·')}</span>.`:`Offset ${cr} non è multiplo di ${BE.sz}: accesso non allineato, il DLX non lo fa.`}
 $('#beSim').onclick=e=>{const g=e.target.closest('[data-be]');if(!g)return;const id=g.dataset.be;if(id==='a1')BE.a1^=1;else if(id==='a0')BE.a0^=1;else BE.sz={B:1,H:2,W:4}[id];beSt.restart()};
 $('#beTT').onclick=e=>{const tr=e.target.closest('[data-r]');if(!tr)return;const i=+tr.dataset.r;BE.a1=i>>1;BE.a0=i&1;beSt.restart()};
