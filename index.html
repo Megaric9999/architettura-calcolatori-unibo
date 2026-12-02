@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reti DLX passo passo</title>
+<meta name="description" content="Presentazione interattiva sulle reti DLX per l'esame di Architettura dei calcolatori (Calcolatori Elettronici T), Ingegneria Informatica, Universit&agrave; di Bologna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, precise like a datasheet
+   IDEA the professor's schematic sheet that you can clock and toggle
+   PICTURE per slide: a live circuit (inputs 0/1, wires lighting up level by level) or the memory map
+   COLOUR white / night ground, cobalt for data and chrome, signal orange = logic 1, slate = logic 0, flip-flop yellow
+   TYPE Space Grotesk titles + Inter text + JetBrains Mono for signals
+   LAYOUT fixed 1600x900 stage scaled to the window, bottom bar with progress and arrows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#07090f,#f3f5fb);--mute:light-dark(#343b4c,#c9d0df);--line:light-dark(#c9cfdd,#333c5a);--zone:light-dark(#e9eeff,#16204a);--panel:light-dark(#f4f6fb,#111831);--co:light-dark(#1238d6,#8ea6ff);--ad:light-dark(#b8240e,#ff8a75);--ok:light-dark(#05794f,#4be3a3);--hi:light-dark(#de4f00,#ff9a4a);--lo:light-dark(#7b8499,#56617f);--ff:#ffd400;--port:light-dark(#ffcb66,#e8ad42);--ep:light-dark(#a9bbff,#3550c8);--onep:light-dark(#07090f,#ffffff);--ram:light-dark(#1238d6,#6d88ff);--onram:light-dark(#ffffff,#07090f);--paper:light-dark(#ffffff,#0d1224)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Inter,system-ui,sans-serif}
+#vp{position:fixed;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+#stage{position:absolute;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:40px 64px 30px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:18px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .3s}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto}
+.hd h2{font:600 46px/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.hd p{margin:0;font-size:21px;color:var(--mute);max-width:1340px}
+.body{min-height:0;display:grid;gap:32px;align-items:start}
+.c2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.c2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px}
+.cap{font-size:19px;font-weight:500;min-height:2.9em;margin:0}
+.sig,code,.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em}
+.sig{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--co);background:var(--bg);color:var(--co);font:600 16px Inter,sans-serif;cursor:pointer}
+.btn:hover{background:var(--zone)}
+.btn.pri,.btn[aria-pressed=true]{background:#1238d6;border-color:#1238d6;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.bit:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.stat{font:600 15px 'JetBrains Mono',monospace;color:var(--mute)}
+input.hx,select.in{font:600 17px 'JetBrains Mono',monospace;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
+input.hx{width:6em}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--mute);font-weight:600}
+table{border-collapse:collapse;width:100%}
+.tt td,.tt th{text-align:center;padding:3px 8px;font:600 15px 'JetBrains Mono',monospace;border-bottom:1px solid var(--line)}
+.tt th{color:var(--mute);font-weight:700}
+.tt tbody tr{cursor:pointer}
+.tt tbody tr:hover td{background:var(--zone)}
+.tt tr.cur td{background:var(--hi);color:#111}
+.tt tr.bad td{color:var(--mute)}
+.tt .sep{border-left:2px solid var(--ink)}
+.dt td,.dt th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:17px;vertical-align:top}
+.dt th{color:var(--mute);font-size:15px}
+svg{display:block;width:100%;height:auto}
+svg text{font:600 15px 'JetBrains Mono',monospace;fill:var(--ink)}
+svg .lb{font-size:14px;fill:var(--mute);font-weight:600}
+svg .t2{font:700 26px 'Space Grotesk',sans-serif}
+svg .dk{fill:#111}
+svg .wt{fill:#fff}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.box{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.prt{fill:var(--port);stroke:#5c4200;stroke-width:2}
+.ffd{fill:var(--ff);stroke:#7a6600;stroke-width:2}
+.ep{fill:var(--ep);stroke:var(--ink);stroke-width:2}
+.rm{fill:#1238d6;stroke:var(--ink);stroke-width:2}
+.w{fill:none;stroke-width:3;stroke-linejoin:round;transition:stroke .2s}
+.w0{stroke:var(--lo)}
+.w1{stroke:var(--hi);stroke-width:5}
+.wu{stroke:var(--line);stroke-dasharray:6 5}
+.wd{stroke:var(--co);stroke-width:5}
+.bus{stroke-width:8}
+.g{fill:var(--panel);stroke:var(--ink);stroke-width:2;transition:fill .25s}
+.g.on{fill:color-mix(in srgb,var(--hi) 35%,var(--panel));stroke:var(--hi);stroke-width:3}
+.g.unk{stroke-dasharray:5 4;stroke:var(--lo)}
+.inp{cursor:pointer}
+.inp rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.inp.on rect{fill:var(--hi);stroke:var(--hi)}
+.inp.on text{fill:#111}
+.inp:hover rect{stroke:var(--co);stroke-width:3.5}
+.lampc{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.lampc.on{fill:var(--hi);stroke:var(--hi)}
+.blk.on{fill:color-mix(in srgb,var(--hi) 35%,var(--panel));stroke:var(--hi);stroke-width:3}
+.flash{animation:fl .6s}
+@keyframes fl{0%{fill:var(--hi)}100%{}}
+.hot{cursor:pointer}
+.hot:hover rect{stroke:var(--hi);stroke-width:4}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;text-align:left;font:600 16px Inter,sans-serif;color:var(--ink)}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--zone);color:var(--co);display:grid;place-items:center;font:700 15px 'Space Grotesk'}
+.step.cur{border-color:var(--co);box-shadow:inset 5px 0 0 var(--co)}
+.step.cur .n{background:#1238d6;color:#fff}
+.step.done .n{background:var(--ok);color:#fff}
+.paper{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px 20px;font:500 17px/1.55 'JetBrains Mono',monospace;white-space:pre-wrap;margin:0}
+.why{border-left:5px solid var(--co);background:var(--zone);padding:12px 16px;border-radius:0 10px 10px 0}
+.err{border-left:5px solid var(--ad);background:color-mix(in srgb,var(--ad) 10%,var(--bg));padding:12px 16px;border-radius:0 10px 10px 0}
+.why b,.err b{display:block;font:700 15px Inter;margin-bottom:2px}
+.why b{color:var(--co)}.err b{color:var(--ad)}
+.bits{display:flex;gap:8px;flex-wrap:wrap}
+.bit{width:78px;height:62px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:700 15px 'JetBrains Mono';cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bit b{font-size:22px}
+.bit.on{background:var(--hi);border-color:var(--hi);color:#111}
+.code{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+.code div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;padding:7px 14px;font:500 16.5px 'JetBrains Mono',monospace;border-bottom:1px solid var(--line);cursor:pointer}
+.code div.cur{background:var(--zone);box-shadow:inset 5px 0 0 var(--co)}
+.code .a{color:var(--mute)}
+.code .k{font-weight:700}
+.code .c{color:var(--mute)}
+.regs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.reg{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+.reg small{color:var(--mute);display:block;font-size:14px;font-weight:600}
+.reg b{font:700 19px 'JetBrains Mono',monospace}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.toc button{text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:9px 12px;font:600 16px Inter;cursor:pointer}
+.toc button:hover{border-color:var(--co);color:var(--co)}
+.toc button span{color:var(--co);font-family:'Space Grotesk';margin-right:6px}
+h1{font:700 76px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+pre.paper{overflow:hidden}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px 'JetBrains Mono',monospace;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--co)}
+.opt .k{width:30px;height:30px;border-radius:7px;background:var(--zone);color:var(--co);display:grid;place-items:center;font:700 15px 'Space Grotesk'}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--ad);background:color-mix(in srgb,var(--ad) 12%,var(--bg))}
+.opt.wrong .k{background:var(--ad);color:#fff}
+.dot{width:40px;height:34px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font:700 14px 'Space Grotesk';cursor:pointer}
+.dot.cur{border-color:var(--co);color:var(--co);box-shadow:inset 0 -4px 0 var(--co)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.ko{background:var(--ad);border-color:var(--ad);color:#fff}
+.dot:disabled{opacity:.45;cursor:default}
+.fb-ok b{color:var(--ok)!important}
+/* bottom bar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom,0px));padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#1238d6;color:#fff;display:flex;align-items:center;gap:12px}
+#bar button.nav{width:44px;height:42px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font:700 20px Inter;cursor:pointer;flex:none}
+#bar button.nav:hover{background:#ffffff26}
+#bar button.nav:disabled{opacity:.4}
+#track{flex:1;display:flex;gap:4px;height:14px}
+#track button{flex:1;border:0;border-radius:4px;background:#ffffff40;cursor:pointer;padding:0}
+#track button.done{background:#ffffffa8}
+#track button.cur{background:var(--ff)}
+#bar .lbl{font:600 15px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#bar .cnt{font:700 15px 'JetBrains Mono';white-space:nowrap}
+#bar .keys{font-size:13px;opacity:.9;white-space:nowrap}
+@media(max-width:720px){#bar .lbl,#bar .keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 1 COVER -->
+<section class="slide" id="s-intro" data-t="Il sistema completo">
+  <div class="hd"></div>
+  <div class="body" style="grid-template-columns:minmax(0,.82fr) minmax(0,1.3fr);align-items:center;margin-top:-20px">
+    <div class="col">
+      <h1>La rete DLX, pezzo per pezzo</h1>
+      <p style="font-size:22px;color:var(--mute);margin:0 0 12px">Ogni esame è lo stesso sistema. Clicca un blocco dello schema o un capitolo; usa ← → per scorrere.</p>
+      <div class="toc" id="toc"></div>
+    </div>
+    <svg viewBox="0 0 1060 450" role="img" aria-label="Schema del sistema DLX, blocchi cliccabili">
+      <path class="w wd bus" d="M140 170 H165 V100 H1040"/>
+      <text x="370" y="90" class="lb halo">BA[31..2] · BE[3..0] · MEMRD · MEMWR</text>
+      <path class="w wd bus" d="M140 270 H165 V385 H1040" style="stroke:var(--co)"/>
+      <text x="935" y="372" class="lb halo">BD[31..0]</text>
+      <path class="w w1" d="M275 100 V70"/><path class="w w0" d="M350 45 H1010"/>
+      <text x="370" y="32" class="lb halo">CS_RAM_i · CS_EPROM_i · CS_INPUT …</text>
+      <g class="hot" data-go="s-dec"><rect class="box" x="200" y="20" width="150" height="50" rx="6"/><text x="275" y="51" text-anchor="middle">Decodifica</text></g>
+      <path class="w w0" d="M280 100 V160 M420 100 V160 M580 100 V160 M720 100 V160"/>
+      <path class="w wd" d="M280 280 V385 M420 280 V385 M580 280 V385 M835 280 V385"/>
+      <g class="hot" data-go="s-map"><rect class="ep" x="220" y="160" width="120" height="120" rx="6"/><text x="280" y="215" text-anchor="middle" style="fill:var(--onep)">EPROM</text><text x="280" y="240" text-anchor="middle" class="lb" style="fill:var(--onep)">in basso</text></g>
+      <g class="hot" data-go="s-banks"><rect class="rm" x="360" y="160" width="120" height="120" rx="6"/><text x="420" y="215" text-anchor="middle" class="wt">RAM</text><text x="420" y="240" text-anchor="middle" class="lb wt" style="fill:#fff">4 banchi</text></g>
+      <g class="hot" data-go="s-hs"><rect class="prt" x="510" y="160" width="140" height="120" rx="6"/><text x="580" y="208" text-anchor="middle" class="dk">INPUT</text><text x="580" y="230" text-anchor="middle" class="dk">PORT ×2</text></g>
+      <g class="hot" data-go="s-cycle"><rect class="prt" x="670" y="160" width="120" height="120" rx="6"/><text x="730" y="208" text-anchor="middle" class="dk">OUTPUT</text><text x="730" y="230" text-anchor="middle" class="dk">PORT</text></g>
+      <path class="w w1" d="M820 220 H796"/><path d="M804 212 L792 220 L804 228" fill="none" stroke="var(--hi)" stroke-width="3"/>
+      <g class="hot" data-go="s-ffd"><rect class="ffd" x="820" y="160" width="200" height="120" rx="6"/><text x="920" y="210" text-anchor="middle" class="dk">Rete logica</text><text x="920" y="236" text-anchor="middle" class="lb dk" style="fill:#111">FFD · MUX · XOR</text></g>
+      <path class="w w0" d="M630 280 V325 H860 M770 280 V325"/>
+      <g class="hot" data-go="s-int"><rect class="box" x="860" y="300" width="160" height="50" rx="6"/><text x="940" y="331" text-anchor="middle">INT_DLX</text></g>
+      <path class="w w1" d="M1020 325 H1045 V432 H80 V300"/>
+      <text x="200" y="422" class="lb halo">interrupt → salto a 00000000h</text>
+      <g class="hot" data-go="s-handler"><rect class="box" x="20" y="140" width="120" height="160" rx="8"/><text x="80" y="218" text-anchor="middle" class="t2">DLX</text><text x="80" y="246" text-anchor="middle" class="lb">handler</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 MAPPA -->
+<section class="slide" id="s-map" data-t="Mappa della memoria">
+  <div class="hd"><h2>Passo 1 · Mappa della memoria</h2><p>Ogni blocco è una potenza di 2, allineato alla sua taglia: EPROM in basso, RAM in alto, il buco più grande alle porte. Accendi i bit alti e guarda dove punti.</p></div>
+  <div class="body c2e">
+    <div id="mapFig"></div>
+    <div class="col">
+      <label class="f">Esame<select class="in" id="preset"></select></label>
+      <div class="row" id="custom" hidden><label class="f">EPROM (MB)<input class="hx" id="cE" value="1600"></label><label class="f">RAM (MB)<input class="hx" id="cR" value="2048"></label></div>
+      <div class="bits" id="mapBits"></div>
+      <p class="cap" id="mapCap"></p>
+      <table class="dt" id="mapTbl"></table>
+    </div>
+  </div>
+</section>
+
+<!-- 3 DECODER -->
+<section class="slide" id="s-dec" data-t="Decodifica semplificata">
+  <div class="hd"><h2>Passo 2 · Il decoder</h2><p>Ogni CS è un AND dei soli bit alti che servono (il pallino = bit negato, <span class="sig">*</span>). Clicca gli ingressi o una riga della tabella e guarda il segnale propagarsi.</p></div>
+  <div class="body c2">
+    <div class="col"><div id="decSim"></div><div class="row" id="decCtl"></div></div>
+    <div class="col"><p class="cap" id="decCap"></p><div id="decTT"></div></div>
+  </div>
+</section>
+
+<!-- 4 BE -->
+<section class="slide" id="s-banks" data-t="Byte enable e banchi">
+  <div class="hd"><h2>Passo 3 · Byte enable e 4 banchi</h2><p>Il DLX non emette BA1 e BA0: insieme alla dimensione dell'accesso diventano BE3..BE0, che accendono solo i banchi (e le lane di BD) coinvolti.</p></div>
+  <div class="body c2">
+    <div class="col"><div id="beSim"></div><div class="row" id="beCtl"></div></div>
+    <div class="col"><p class="cap" id="beCap"></p><div id="beTT"></div><div class="panel" id="beBanks" style="font-size:17px"></div></div>
+  </div>
+</section>
+
+<!-- 5 HANDSHAKE -->
+<section class="slide" id="s-hs" data-t="Porte con handshake">
+  <div class="hd"><h2>Passo 4 · Le porte con handshake</h2><p>Le porte sono già fatte: conta cosa significano i loro interrupt. <span class="sig">INT_INPUT=1</span>: c'è un dato. <span class="sig">INT_OUTPUT=1</span>: porta vuota, posso scrivere.</p></div>
+  <div class="body c2">
+    <div id="hsFig"></div>
+    <div class="col">
+      <div class="row"><button class="btn" id="hsIn" aria-pressed="true">Porta in input</button><button class="btn" id="hsOut" aria-pressed="false">Porta in output</button></div>
+      <div class="panel"><div style="font:700 24px 'Space Grotesk';margin-bottom:6px" id="hsT"></div><p class="cap" id="hsTxt"></p></div>
+      <div class="row"><button class="btn" id="hsPrev">‹ Indietro</button><button class="btn pri" id="hsNext">Passo successivo ›</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 CICLO -->
+<section class="slide" id="s-cycle" data-t="Trasferimento contemporaneo">
+  <div class="hd"><h2>Il trucco: un ciclo di bus, tre porte</h2><p>"Contemporaneamente" = la porta in output scrive <b>durante la lettura</b>: <span class="sig">WR = MEMRD</span>, <span class="sig">CS = CS_INPUT·OE</span>, dato dalla rete. Clicca <span class="sig">OE</span> nello schema.</p></div>
+  <div class="body c2">
+    <div class="col"><div id="cyFig"></div></div>
+    <div class="col">
+      <div class="panel"><div style="font:700 24px 'Space Grotesk';margin-bottom:6px" id="cyT"></div><p class="cap" id="cyTxt"></p></div>
+      <div class="row"><button class="btn" id="cyPrev">‹ Indietro</button><button class="btn pri" id="cyNext">Passo successivo ›</button></div>
+      <table class="tt" id="cyTT"></table>
+    </div>
+  </div>
+</section>
+
+<!-- 7 FFD -->
+<section class="slide" id="s-ffd" data-t="Il mattone: FFD + MUX">
+  <div class="hd"><h2>Il mattone: FFD + MUX</h2><p>Il clock è sempre <span class="sig">MEMRD*</span> (fine lettura, dati stabili); il MUX con selettore <span class="sig">CS_INPUT</span> sceglie se caricare il nuovo valore (1) o tenere il vecchio (0).</p></div>
+  <div class="body c2">
+    <div class="col">
+      <div class="tabs"><button class="btn" data-v="tog">Toggle</button><button class="btn" data-v="reg">Registro ×8</button></div>
+      <div id="ffFig"></div>
+      <div class="row"><button class="btn pri" id="ffClk">Passo successivo · fronte MEMRD*</button><button class="btn" id="ffRst">RESET</button></div>
+    </div>
+    <div class="col"><p class="cap" id="ffCap"></p><table class="tt" id="ffTT"></table><div class="row" id="ffHist" style="gap:6px"></div></div>
+  </div>
+</section>
+
+<!-- 8 EQUAL -->
+<section class="slide" id="s-eq" data-t="Comparatore EQUAL">
+  <div class="hd"><h2>Comparatore EQUAL</h2><p>"I due byte sono identici" = 8 XNOR bit a bit, poi un AND a 8 ingressi. Clicca i bit di BD[23..16] e BD[31..24].</p></div>
+  <div class="body c2">
+    <div class="col"><div id="eqSim"></div></div>
+    <div class="col"><div class="row"><button class="btn" id="eqSame">Byte uguali</button><button class="btn" id="eqRnd">Byte casuali</button></div><div class="row" id="eqCtl"></div><p class="cap" id="eqCap"></p><div id="eqTT"></div></div>
+  </div>
+</section>
+
+<!-- 9 INT -->
+<section class="slide" id="s-int" data-t="La logica di INT_DLX">
+  <div class="hd"><h2>Passo 5 · INT_DLX</h2><p>Il DLX va interrotto solo quando <b>tutte le porte del prossimo trasferimento</b> sono pronte. Clicca gli ingressi o una riga della tabella.</p></div>
+  <div class="body c2">
+    <div class="col"><div id="intSim"></div><div class="row" id="intCtl"></div><p class="cap" id="intCap"></p></div>
+    <div class="col"><div id="intTT"></div></div>
+  </div>
+</section>
+
+<!-- 10 HANDLER -->
+<section class="slide" id="s-handler" data-t="Il codice dell'handler">
+  <div class="hd"><h2>Passo 6 · L'interrupt handler</h2><p>All'interrupt il DLX salta a 00000000h. R20–R25 si usano senza salvarli. Esegui riga per riga.</p></div>
+  <div class="body c2">
+    <div class="col">
+      <div class="row"><select class="in" id="hSel"><option value="0">3 feb 2026</option><option value="1">8 gen 2025 · reset pulsante</option><option value="2">23 dic 2025 · lettura stato</option></select><button class="btn" id="hPrev">‹</button><button class="btn pri" id="hNext">Passo successivo ›</button></div>
+      <div class="code" id="hCode"></div>
+    </div>
+    <div class="col">
+      <div class="regs" id="hRegs"></div>
+      <p class="cap" id="hBus"></p>
+      <div class="panel"><b style="font:700 19px 'Space Grotesk'">LHI + offset</b> <span class="stat">offset con segno: se ≥ 8000h la parte alta sale di 1</span>
+        <div class="row" style="margin-top:8px"><input class="hx" id="lhiIn" value="F4202220" style="width:8em" aria-label="Indirizzo"><button class="btn" data-lhi="F4202220">3 feb 26</button><button class="btn" data-lhi="80000004">8 gen 25</button><button class="btn" data-lhi="80000040">23 dic 25</button><button class="btn" data-lhi="C0000003">16 gen 26</button></div>
+        <pre class="paper" id="lhiOut" style="margin-top:10px;font-size:16px"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ESAME SIM -->
+<section class="slide" id="s-exam" data-t="La rete del 3 febbraio in moto">
+  <div class="hd"><h2>La rete completa del 3 febbraio 2026</h2><p>Se i due byte letti sono uguali, al trasferimento dopo la porta in output riceve il byte letto prima. Imposta i dati e avanza fase per fase.</p></div>
+  <div class="body" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)">
+    <div class="col"><div id="exFig"></div><p class="cap" id="exCap"></p></div>
+    <div class="col">
+      <div class="row"><label class="f">IN_0 (hex)<input class="hx" id="exA" value="3A"></label><label class="f">IN_1 (hex)<input class="hx" id="exB" value="7F"></label><button class="btn" id="exEq" style="align-self:end">Uguali</button><button class="btn" id="exNe" style="align-self:end">Diversi</button></div>
+      <div class="row"><button class="btn pri" id="exNext">Passo successivo ›</button><button class="btn" id="exAck">EXT #2: ACK</button><button class="btn" id="exRst">RESET</button></div>
+      <table class="tt" id="exLog"></table>
+    </div>
+  </div>
+</section>
+
+<!-- 12 GUIDED -->
+<section class="slide" id="s-paper" data-t="Risoluzione guidata su carta">
+  <div class="hd"><h2>Risoluzione guidata su carta · 23 dicembre 2025</h2><p>1 GB EPROM, 2560 MB RAM; si alternano una lettura a 16 bit da IN_0/IN_1 e una scrittura su OUTPUT dello XOR dei byte letti, fatto in hardware.</p></div>
+  <div class="body" style="grid-template-columns:330px minmax(0,1fr)">
+    <div class="steps" id="pSteps"></div>
+    <div class="col">
+      <pre class="paper" id="pPaper"></pre>
+      <div class="why" id="pWhy"></div>
+      <div class="err" id="pErr"></div>
+      <div class="row"><button class="btn" id="pPrev">‹ Step precedente</button><button class="btn pri" id="pNext">Step successivo ›</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 PATTERN -->
+<section class="slide" id="s-pattern" data-t="Dal testo alla rete">
+  <div class="hd"><h2>Dal testo alla rete</h2><p>Riconosci la frase della traccia, scegli il pezzo di rete. Clicca una riga per aprire la slide che lo mostra.</p></div>
+  <div class="body"><table class="dt"><thead><tr><th style="width:34%">Se il testo dice…</th><th>Sul foglio metti…</th><th style="width:17%">Esami</th></tr></thead><tbody id="patBody"></tbody></table></div>
+</section>
+
+<!-- 15 QUIZ -->
+<section class="slide" id="s-quiz" data-t="Quiz sugli esami ufficiali">
+  <div class="hd"><h2>Quiz · esami ufficiali</h2><p>Ogni esercizio prende mappa, handler e INT_DLX da una soluzione ufficiale del prof. Scegli la risposta (anche con i tasti 1-4) prima di vedere la soluzione spiegata.</p></div>
+  <div class="body c2e">
+    <div class="col">
+      <pre class="paper" id="qzTrace"></pre>
+      <div class="row" id="qzDots" style="gap:6px"></div>
+      <div id="qzVis"></div>
+      <div class="row" id="qzVisCtl" hidden></div>
+    </div>
+    <div class="col">
+      <div class="row" style="justify-content:space-between"><span class="stat" id="qzNum"></span><span class="stat" id="qzScore"></span></div>
+      <div style="font:700 26px 'Space Grotesk'" id="qzT"></div>
+      <p class="cap" id="qzQ" style="min-height:0"></p>
+      <div class="opts" id="qzOpts"></div>
+      <div id="qzFb"></div>
+      <div class="row"><button class="btn pri" id="qzNext" disabled>Domanda successiva ›</button><button class="btn" id="qzNew">Nuovo esercizio</button></div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<nav id="bar" aria-label="Navigazione slide">
+  <button class="nav" id="prev" aria-label="Slide precedente">‹</button>
+  <div id="track"></div>
+  <span class="cnt" id="cnt"></span>
+  <span class="lbl" id="lbl"></span>
+  <span class="keys">← →</span>
+  <button class="nav" id="next" aria-label="Slide successiva">›</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hx=n=>(Math.round(n)>>>0).toString(16).toUpperCase().padStart(8,'0');
+const b2=n=>n.toString(16).toUpperCase().padStart(2,'0')+'h';
+
+/* ===== STAGE + NAVIGATION ===== */
+const stage=$('#stage'),vp=$('#vp'),slides=$$('.slide');let cur=0;
+function fitStage(){const w=vp.clientWidth,h=vp.clientHeight,s=Math.min(w/1600,h/900);stage.style.transform=`translate(${(w-1600*s)/2}px,${(h-900*s)/2}px) scale(${s})`}
+new ResizeObserver(fitStage).observe(vp);fitStage();
+$('#track').innerHTML=slides.map((s,i)=>`<button aria-label="${i+1}. ${esc(s.dataset.t)}" title="${i+1}. ${esc(s.dataset.t)}" data-i="${i}"></button>`).join('');
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+ $$('#track button').forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',k<cur)});
+ $('#cnt').textContent=(cur+1)+' / '+slides.length;$('#lbl').textContent=slides[cur].dataset.t;$('#prev').disabled=cur===0;$('#next').disabled=cur===slides.length-1;
+ try{history.replaceState(null,'','#'+slides[cur].id)}catch(e){}}
+const idxOf=id=>slides.findIndex(s=>s.id===id);
+$('#track').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
+let tx=null;vp.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});vp.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>70)go(cur+(d<0?1:-1));tx=null},{passive:true});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.preset){$('#preset').value=g.dataset.preset;renderMap()}if(g.dataset.ffv)setVariant(g.dataset.ffv);go(idxOf(g.dataset.go))});
+$('#toc').innerHTML=slides.slice(1).map((s,i)=>`<button data-go="${s.id}"><span>${i+2}</span>${esc(s.dataset.t)}</button>`).join('');
+
+/* ===== STAGER: auto or step-by-step propagation ===== */
+function Stager(ctl,max,draw){const s={shown:max,max,auto:true,t:0};
+ ctl.innerHTML='<button class="btn pri" data-a="step">Passo successivo ›</button><button class="btn" data-a="mode" aria-pressed="false">Modalità passo-passo</button><span class="stat"></span>';
+ const upd=()=>{ctl.querySelector('[data-a=step]').disabled=s.shown>=s.max;ctl.querySelector('.stat').textContent=s.shown>=s.max?'propagazione completa':'livello '+s.shown+' / '+s.max};
+ s.go=()=>{draw();upd()};
+ s.restart=()=>{clearInterval(s.t);s.shown=(reduce&&s.auto)?s.max:0;s.go();if(s.auto&&s.shown<s.max)s.t=setInterval(()=>{s.shown++;s.go();if(s.shown>=s.max)clearInterval(s.t)},430)};
+ ctl.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='step'){clearInterval(s.t);if(s.shown<s.max){s.shown++;s.go()}}else{s.auto=!s.auto;a.setAttribute('aria-pressed',String(!s.auto));clearInterval(s.t);if(s.auto&&s.shown<s.max)s.restart()}};
+ return s}
+
+/* ===== LOGIC SIMULATOR (SVG) ===== */
+function LogicSim(host,ctl,spec){
+ const N={};spec.nodes.forEach(n=>N[n.id]=n);const vals={};spec.nodes.filter(n=>n.t==='in').forEach(n=>vals[n.id]=n.v||0);
+ const lv={};const level=id=>{if(lv[id]!=null)return lv[id];const n=N[id];lv[id]=n.t==='in'?0:n.t==='out'?level(n.ins[0]):1+Math.max(...n.ins.map(level));return lv[id]};
+ spec.nodes.forEach(n=>level(n.id));const maxL=Math.max(...Object.values(lv));
+ const val=id=>{const n=N[id];if(n.t==='in')return vals[id];const a=n.ins.map((s,i)=>n.neg&&n.neg[i]?1-val(s):val(s));
+  if(n.t==='and')return a.every(x=>x)?1:0;if(n.t==='or')return a.some(x=>x)?1:0;if(n.t==='xor')return a.reduce((p,c)=>p^c,0);if(n.t==='xnor')return 1-a.reduce((p,c)=>p^c,0);if(n.t==='not')return 1-a[0];return a[0]};
+ const gh=n=>n.h||Math.max(40,n.ins.length*18+12);
+ const gw=n=>n.t==='and'?Math.max(58,gh(n)/2+16):n.t==='not'?40:60;
+ const inW=n=>n.w||130,inH=n=>n.h||36;
+ const outP=n=>n.t==='in'?[n.x+inW(n),n.y+inH(n)/2]:[n.x+gw(n)+(n.t==='not'||n.t==='xnor'?10:0),n.y+gh(n)/2];
+ const inP=(n,i)=>{if(n.t==='out')return[n.x,n.y+inH(n)/2];const h=gh(n),k=n.ins.length,f=(i+1)/(k+1);const ins=/or/.test(n.t)?20*f*(1-f):0;return[n.x+ins-(n.neg&&n.neg[i]?10:0),n.y+h*f]};
+ const shape=n=>{const x=n.x,y=n.y,w=gw(n),h=gh(n),r=h/2;
+  if(n.t==='and')return`<path d="M${x} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x}Z"`;
+  if(n.t==='not')return`<path d="M${x} ${y}L${x+w} ${y+h/2}L${x} ${y+h}Z"`;
+  return`<path d="M${x} ${y}Q${x+w*.55} ${y} ${x+w} ${y+h/2}Q${x+w*.55} ${y+h} ${x} ${y+h}Q${x+10} ${y+h/2} ${x} ${y}Z"`};
+ const fan={};spec.nodes.forEach(n=>(n.ins||[]).forEach(s=>fan[s]=(fan[s]||0)+1));
+ let st;
+ const draw=()=>{const known=id=>lv[id]<=st.shown;let w='',g='',d='';
+  spec.nodes.forEach(n=>(n.ins||[]).forEach((s,i)=>{const S=N[s],[sx,sy]=outP(S),[dx,dy]=inP(n,i);const bx=(spec.bend&&spec.bend[s+'>'+n.id])??S.bx??(sx+dx)/2;
+   const c=known(s)?'w'+val(s):'wu';w+=`<path class="w ${c}" d="M${sx} ${sy}H${bx}V${dy}H${dx}"/>`}));
+  spec.nodes.forEach(n=>{if(n.bx!=null&&fan[n.id]>1){const[sx,sy]=outP(n);d+=`<circle cx="${n.bx}" cy="${sy}" r="5" fill="${known(n.id)&&val(n.id)?'var(--hi)':'var(--lo)'}"/>`}});
+  spec.nodes.forEach(n=>{
+   if(n.t==='in'){const v=vals[n.id];g+=`<g class="inp ${v?'on':''}" data-in="${n.id}" role="button" aria-label="${n.label} = ${v}"><rect x="${n.x}" y="${n.y}" width="${inW(n)}" height="${inH(n)}" rx="7"/><text x="${n.x+inW(n)/2}" y="${n.y+inH(n)/2+5}" text-anchor="middle" style="${n.fs?'font-size:'+n.fs+'px':''}">${n.label} = ${v}</text></g>`;return}
+   if(n.t==='out'){const k=known(n.id),v=val(n.id),cy=n.y+inH(n)/2;g+=`<circle class="lampc ${k&&v?'on':''}" cx="${n.x+14}" cy="${cy}" r="12"/><text x="${n.x+34}" y="${cy+5}" class="halo">${n.label} = ${k?v:'?'}</text>`;return}
+   const k=known(n.id),v=val(n.id),cls=k?(v?'g on':'g'):'g unk';
+   if(n.t==='xor'||n.t==='xnor')g+=`<path d="M${n.x-8} ${n.y}Q${n.x+2} ${n.y+gh(n)/2} ${n.x-8} ${n.y+gh(n)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+   g+=`${shape(n)} class="${cls}"/>`;
+   if(n.t==='not'||n.t==='xnor')g+=`<circle cx="${n.x+gw(n)+5}" cy="${n.y+gh(n)/2}" r="5" class="${cls}"/>`;
+   (n.neg||[]).forEach((ng,i)=>{if(ng){const[px,py]=inP(n,i);g+=`<circle cx="${px+5}" cy="${py}" r="5" class="g"/>`}});
+   if(n.label)g+=`<text x="${n.x+gw(n)/2}" y="${n.y-8}" text-anchor="middle" class="lb halo">${n.label}</text>`});
+  host.innerHTML=`<svg viewBox="0 0 ${spec.vb[0]} ${spec.vb[1]}" role="img" aria-label="${spec.aria||'Circuito logico'}">${w}${d}${g}</svg>`;
+  spec.after&&spec.after(api)};
+ const api={val,vals,known:id=>lv[id]<=st.shown,done:()=>st.shown>=st.max,set(o){Object.assign(vals,o);st.restart()},restart:()=>st.restart()};
+ st=Stager(ctl,maxL,draw);
+ host.onclick=e=>{const g=e.target.closest('[data-in]');if(!g)return;vals[g.dataset.in]^=1;spec.onInput&&spec.onInput(g.dataset.in,vals[g.dataset.in]);st.restart()};
+ st.go();return api}
+
+/* truth table helper */
+function truth(el,sim,ins,heads,outs,outHeads){const k=ins.length,rows=[];for(let r=0;r<2**k;r++)rows.push(ins.map((_,i)=>(r>>(k-1-i))&1));
+ const curRow=rows.findIndex(r=>r.every((v,i)=>v===sim.vals[ins[i]]));
+ el.innerHTML=`<table class="tt"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}${outHeads.map((h,i)=>`<th class="${i?'':'sep'}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>{const o=outs(r);return`<tr class="${ri===curRow&&sim.done()?'cur':''} ${o.bad?'bad':''}" data-r="${ri}">${r.map(v=>`<td>${v}</td>`).join('')}${o.cells.map((c,i)=>`<td class="${i?'':'sep'}">${c}</td>`).join('')}</tr>`}).join('')}</tbody></table>`;
+ el.onclick=e=>{const tr=e.target.closest('[data-r]');if(!tr)return;const r=rows[+tr.dataset.r],o={};ins.forEach((id,i)=>o[id]=r[i]);sim.set(o)}}
+
+/* ===== MEMORY MAP ===== */
+const presets=[{l:'3 feb 2026 · 1536 MB EPROM + 2 GB RAM',e:1536,r:2048},{l:'8 gen 2025 · 1600 MB EPROM + 2 GB RAM',e:1600,r:2048},{l:'23 dic 2025 · 1 GB EPROM + 2560 MB RAM',e:1024,r:2560},
+ {l:'16 gen 2026 · 512 MB + 1 GB@40000000h EPROM + 2 GB RAM',blocks:[{n:'EPROM_L',t:'E',s:512,b:0},{n:'EPROM_H',t:'E',s:1024,b:1024},{n:'RAM',t:'R',s:2048,b:2048}]},{l:'Personalizzato…',custom:true}];
+$('#preset').innerHTML=presets.map((p,i)=>`<option value="${i}">${p.l}</option>`).join('');
+const pieces=mb=>{const o=[];let p=4096;while(mb>0&&p>=1){if(mb>=p){o.push(p);mb-=p}p/=2}return o};
+const sz=s=>s>=1024&&s%1024===0?(s/1024)+' GB':s+' MB';
+const rng=(b,s)=>hx(b*1048576)+'–'+hx((b+s)*1048576-1);
+const bitsExpr=q=>[...q].map((c,i)=>'BA'+(31-i)+(c==='0'?'*':'')).join('·');
+function layout(pr){let blocks;
+ if(pr.blocks)blocks=pr.blocks.map(o=>({...o}));
+ else{blocks=[];const ep=pieces(pr.e),ra=pieces(pr.r);let b=0;ep.forEach((s,i)=>{blocks.push({n:ep.length===1?'EPROM':ep.length===2?(i?'EPROM_H':'EPROM_L'):'EPROM_'+sz(s).replace(' ',''),t:'E',s,b});b+=s});
+  let top=4096;ra.forEach((s,i)=>{top-=s;blocks.push({n:ra.length===1?'RAM':ra.length===2?(i?'RAM_L':'RAM_H'):'RAM_'+sz(s).replace(' ',''),t:'R',s,b:top})})}
+ const leaves=[];const rec=(p,base,size)=>{const ex=blocks.find(k=>k.b===base&&k.s===size),ov=blocks.some(k=>k.b<base+size&&k.b+k.s>base);
+  if(ex){ex.prefix=p;leaves.push({p,base,size,dev:ex});return}if(!ov||size<=1){leaves.push({p,base,size,free:true});return}rec(p+'0',base,size/2);rec(p+'1',base+size/2,size/2)};
+ rec('',0,4096);const free=leaves.filter(l=>l.free).sort((a,b)=>b.size-a.size||a.base-b.base);let port=null;
+ if(free.length){const f=free[0];port={n:'PORTE',t:'P',s:f.size,b:f.base,prefix:f.p};f.free=false;f.dev=port;blocks.push(port)}
+ blocks.forEach(d=>{let q=d.prefix||'';for(let L=1;L<=q.length;L++){const c=d.prefix.slice(0,L);if(!blocks.some(o=>o!==d&&(o.prefix||'').startsWith(c))){q=c;break}}d.q=q;d.expr=bitsExpr(q)});
+ const k=Math.max(1,...blocks.map(d=>d.q.length));return{blocks,leaves,port,k}}
+let L=null;const AB=[0,1,1,0,0,0,0,0];
+const fillOf=t=>t==='E'?'var(--ep)':t==='R'?'var(--ram)':t==='P'?'var(--port)':'none';
+const inkOf=t=>t==='E'?'var(--onep)':t==='R'?'var(--onram)':'#111';
+const prefixStr=()=>AB.slice(0,L.k).join('');
+const devAt=()=>{const p=prefixStr();return L.blocks.find(d=>p.startsWith(d.q))};
+function getPreset(){const p=presets[+$('#preset').value];$('#custom').hidden=!p.custom;
+ if(p.custom){let e=Math.max(1,parseInt($('#cE').value)||1),r=Math.max(1,parseInt($('#cR').value)||1);if(e+r>4096)r=Math.max(1,4096-e);return{e,r}}return p}
+function renderMap(){L=layout(getPreset());drawMap();buildDec();renderBanksNote()}
+['#preset','#cE','#cR'].forEach(s=>$(s).addEventListener('input',renderMap));
+function drawMap(){const W=720,H=640,T=16,B=16,bx=150,bw=90,y=a=>T+(1-a/4096)*(H-T-B);
+ const p=prefixStr(),qb=parseInt(p,2)*4096/2**L.k,qs=4096/2**L.k,dv=devAt();
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa della memoria"><defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="var(--line)" stroke-width="3"/></pattern></defs>`;
+ [0,1024,2048,3072,4096].forEach(a=>{s+=`<text x="${bx-46}" y="${y(a)+5}" text-anchor="end" class="lb">${hx(Math.min(a*1048576,4294967295))}</text><path d="M${bx-40} ${y(a)}H${bx}" stroke="var(--mute)" stroke-width="1.5"/>`});
+ const items=[];
+ L.leaves.forEach(l=>{const y1=y(l.base+l.size),y2=y(l.base),t=l.dev?l.dev.t:'F',on=l.dev&&l.dev===dv;
+  s+=`<rect x="${bx}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${l.dev?fillOf(t):'url(#hatch)'}" stroke="${on?'var(--hi)':'var(--ink)'}" stroke-width="${on?4:1.5}"/>`;
+  items.push({cy:(y1+y2)/2,name:l.dev?l.dev.n:'libero',sub:sz(l.size)+' · '+rng(l.base,l.size),t,on})});
+ const py1=y(qb+qs),py2=y(qb);s+=`<rect x="${bx-8}" y="${py1}" width="${bw+16}" height="${Math.max(4,py2-py1)}" fill="color-mix(in srgb,var(--hi) 22%,transparent)" stroke="var(--hi)" stroke-width="3" stroke-dasharray="7 4" rx="4"/>`;
+ s+=`<path d="M${bx-34} ${(py1+py2)/2-10}L${bx-14} ${(py1+py2)/2}L${bx-34} ${(py1+py2)/2+10}Z" fill="var(--hi)"/>`;
+ items.sort((a,b)=>a.cy-b.cy);const gap=46;items.forEach((it,i)=>{it.ly=i?Math.max(it.cy,items[i-1].ly+gap):Math.max(it.cy,T+18)});
+ const over=items.length?items[items.length-1].ly-(H-30):0;if(over>0)for(let i=items.length-1;i>=0;i--){items[i].ly-=over;if(i&&items[i].ly-items[i-1].ly>=gap)break;if(i)items[i-1].ly=Math.min(items[i-1].ly,items[i].ly-gap)}
+ const lx=bx+bw+70;items.forEach(it=>{s+=`<path d="M${bx+bw} ${it.cy}H${lx-22}L${lx-8} ${it.ly}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
+  s+=`<text x="${lx}" y="${it.ly-4}" style="font-size:17px;${it.t==='F'?'fill:var(--mute)':''}${it.on?';fill:var(--hi)':''}">${it.name}</text><text x="${lx}" y="${it.ly+16}" class="lb">${it.sub}</text>`});
+ $('#mapFig').innerHTML=s+'</svg>';
+ $('#mapBits').innerHTML=AB.slice(0,L.k).map((v,i)=>`<button class="bit ${v?'on':''}" data-b="${i}" aria-label="BA${31-i} = ${v}"><span>BA${31-i}</span><b>${v}</b></button>`).join('');
+ $('#mapCap').innerHTML=`Bit <span class="sig">${p}</span> → zona <span class="sig">${rng(qb,qs)}</span>: risponde <b>${dv?dv.n:'nessuno'}</b>${dv?` (CS = <span class="sig">${dv.expr}</span>)`:''}.`;
+ $('#mapTbl').innerHTML='<thead><tr><th>Blocco</th><th>Indirizzi</th><th>Banchi</th></tr></thead><tbody>'+[...L.blocks].sort((a,b)=>b.b-a.b).map(d=>`<tr><td class="sig">${d.n}</td><td class="mono">${rng(d.b,d.s)}h</td><td>${d.t==='P'?'porte':'4 × '+sz(d.s/4)}</td></tr>`).join('')+'</tbody>'}
+$('#mapBits').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;AB[+b.dataset.b]^=1;drawMap();if(decSim){const o={};o['b'+b.dataset.b]=AB[+b.dataset.b];decSim.set(o)}};
+
+/* ===== DECODER ===== */
+let decSim=null;
+function buildDec(){const k=L.k,devs=[...L.blocks].sort((a,b)=>b.b-a.b);const nodes=[];
+ for(let i=0;i<k;i++)nodes.push({id:'b'+i,t:'in',label:'BA'+(31-i),x:20,y:24+i*64,w:130,v:AB[i],bx:175+i*22});
+ const gx=175+k*22+60;let yy=20;
+ devs.forEach((d,j)=>{const n=d.q.length,h=Math.max(40,n*18+12);nodes.push({id:'g'+j,t:'and',ins:[...Array(n)].map((_,i)=>'b'+i),neg:[...d.q].map(c=>c==='0'),x:gx,y:yy,h});
+  nodes.push({id:'o'+j,t:'out',ins:['g'+j],label:'CS_'+d.n,x:gx+150,y:yy+h/2-18});yy+=h+26});
+ const H=Math.max(24+k*64,yy)+10;
+ decSim=LogicSim($('#decSim'),$('#decCtl'),{vb:[gx+460,H],nodes,aria:'Decoder degli indirizzi',
+  onInput:(id,v)=>{AB[+id.slice(1)]=v;drawMap()},
+  after:sim=>{const ins=[...Array(k)].map((_,i)=>'b'+i);
+   if(k<=4)truth($('#decTT'),sim,ins,ins.map((_,i)=>'BA'+(31-i)),r=>{const p=r.join(''),d=L.blocks.find(x=>p.startsWith(x.q));return{cells:[d?d.n:'—']}},['CS attivo']);else $('#decTT').innerHTML='';
+   const d=devAt();$('#decCap').innerHTML=sim.done()?`Indirizzo che inizia con <span class="sig">${prefixStr()}</span>: si accende <b>${d?'CS_'+d.n:'nessun CS'}</b>. Sul foglio: <span class="sig">CS_${d?d.n:'…'}_i = ${d?d.expr:'…'}·BEi</span>`:'Il segnale sta attraversando le porte…'}})}
+
+/* ===== BYTE ENABLE ===== */
+const BE={a1:1,a0:0,sz:2};
+const beOf=(a1,a0,s)=>{const off=a1*2+a0,ok=off%s===0;return{ok,be:[0,1,2,3].map(i=>ok&&i>=off&&i<off+s?1:0)}};
+const beSt=Stager($('#beCtl'),3,drawBE);
+function drawBE(){const sh=beSt.shown,r=beOf(BE.a1,BE.a0,BE.sz),lanes=['BD[7..0]','BD[15..8]','BD[23..16]','BD[31..24]'];
+ const inn=(id,lab,v,x,y,w,on)=>`<g class="inp ${on?'on':''}" data-be="${id}" role="button"><rect x="${x}" y="${y}" width="${w}" height="38" rx="7"/><text x="${x+w/2}" y="${y+25}" text-anchor="middle">${lab}${v!=null?' = '+v:''}</text></g>`;
+ let s=`<svg viewBox="0 0 900 430" role="img" aria-label="Generazione dei byte enable">`;
+ s+=`<path class="w w${BE.a1}" d="M150 59H260"/><path class="w w${BE.a0}" d="M150 129H260"/>`;
+ [['B',1,'byte'],['H',2,'half-word'],['W',4,'word']].forEach(([id,v,lab],i)=>{s+=`<path class="w w${BE.sz===v?1:0}" d="M150 ${249+i*54}H260"/>`});
+ s+=`<text x="20" y="214" class="lb">dimensione (clicca)</text>`;
+ s+=inn('a1','A1 (BA1)',BE.a1,20,40,130,BE.a1)+inn('a0','A0 (BA0)',BE.a0,20,110,130,BE.a0);
+ [['B',1,'byte'],['H',2,'half'],['W',4,'word']].forEach(([id,v,lab],i)=>{s+=inn(id,lab,null,20,230+i*54,130,BE.sz===v)});
+ s+=`<rect class="g ${sh>=1?'on':''}" x="260" y="30" width="150" height="370" rx="8"/><text x="335" y="210" text-anchor="middle">Logica</text><text x="335" y="232" text-anchor="middle">BE</text>`;
+ [3,2,1,0].forEach((i,j)=>{const y=75+j*92,v=r.be[i];
+  s+=`<path class="w ${sh>=1?'w'+v:'wu'}" d="M410 ${y}H540"/><text x="430" y="${y-10}" class="lb halo">BE${i}=${sh>=1?v:'?'}</text>`;
+  s+=`<rect class="g ${sh>=2&&v?'on':''}" x="540" y="${y-28}" width="150" height="56" rx="8"/><text x="615" y="${y+6}" text-anchor="middle">Banco ${i}</text>`;
+  s+=`<path class="w ${sh>=3?(v?'wd':'w0'):'wu'}" d="M690 ${y}H760"/><text x="770" y="${y+5}" class="halo" style="${sh>=3&&v?'fill:var(--co)':''}">${lanes[i]}</text>`});
+ $('#beSim').innerHTML=s+'</svg>';
+ const rows=[[0,0],[0,1],[1,0],[1,1]],cr=BE.a1*2+BE.a0;
+ $('#beTT').innerHTML=`<table class="tt"><thead><tr><th>A1</th><th>A0</th><th class="sep">BE3</th><th>BE2</th><th>BE1</th><th>BE0</th></tr></thead><tbody>${rows.map((rw,i)=>{const o=beOf(rw[0],rw[1],BE.sz);return`<tr data-r="${i}" class="${i===cr&&sh>=3?'cur':''} ${o.ok?'':'bad'}"><td>${rw[0]}</td><td>${rw[1]}</td>${o.ok?[3,2,1,0].map((b,k)=>`<td class="${k?'':'sep'}">${o.be[b]}</td>`).join(''):'<td class="sep" colspan="4">non allineato</td>'}</tr>`}).join('')}</tbody></table>`;
+ const szn={1:'byte (LBU/SB)',2:'half-word (LHU/SH)',4:'word (LW/SW)'}[BE.sz];
+ $('#beCap').innerHTML=r.ok?`Accesso ${szn} a offset ${cr}: attivi <span class="sig">${[3,2,1,0].filter(i=>r.be[i]).map(i=>'BE'+i).join('·')}</span>.`:`Offset ${cr} non è multiplo di ${BE.sz}: accesso non allineato, il DLX non lo fa.`}
+$('#beSim').onclick=e=>{const g=e.target.closest('[data-be]');if(!g)return;const id=g.dataset.be;if(id==='a1')BE.a1^=1;else if(id==='a0')BE.a0^=1;else BE.sz={B:1,H:2,W:4}[id];beSt.restart()};
+$('#beTT').onclick=e=>{const tr=e.target.closest('[data-r]');if(!tr)return;const i=+tr.dataset.r;BE.a1=i>>1;BE.a0=i&1;beSt.restart()};
+function renderBanksNote(){$('#beBanks').innerHTML='<b>Collegamento banchi</b> · banco 2<sup>n</sup> byte → <span class="sig">A[n−1..0] ← BA[n+1..2]</span><br>'+L.blocks.filter(d=>d.t!=='P').map(d=>{const n=Math.log2(d.s)+18;return`<span class="sig">${d.n}</span>: 4×${sz(d.s/4)} → <span class="sig">A[${n-1}..0] ← BA[${n+1}..2]</span>`}).join('<br>')}
+
+/* ===== HANDSHAKE ===== */
+const HS={in:{sig:[['DATA_IN',[[0,'Z'],[0.6,'D'],[3.4,'Z']]],['STB',[[0,0],[1,1],[2,0]]],['IBF',[[0,0],[1,1],[9.4,0]]],['INT_INPUT',[[0,0],[2.2,1],[7,0]]],['CS·RD',[[0,0],[7,1],[9.4,0]]],['BD',[[0,'Z'],[7,'D'],[9.4,'Z']]]],
+ st:[[0,'Riposo','Porta vuota: IBF = 0, nessuna richiesta.',[]],[1.5,'EXT invia','Pulsa STB: il byte entra nella porta, IBF = 1 ("sono piena").',['STB','IBF','DATA_IN']],[3,'Richiesta','INT_INPUT = 1: dato stabile e pronto. Entra in INT_DLX.',['INT_INPUT']],
+  [8.2,'Lettura','L\'handler fa LBU/LHU: CS·RD attivi, il byte va su BD, INT_INPUT scende.',['CS·RD','BD','INT_INPUT']],[10.5,'Fine lettura','IBF torna 0: EXT può mandare il byte successivo.',['IBF']]]},
+ out:{sig:[['CS·WR',[[0,0],[2,1],[4,0]]],['D (CPU)',[[0,'Z'],[2,'D'],[4,'Z']]],['INT_OUTPUT',[[0,1],[2,0],[8,1]]],['OBF',[[0,0],[4,1],[6.2,0]]],['DATA_OUT',[[0,'Z'],[4,'D'],[11.5,'Z']]],['ACK',[[0,0],[6,1],[7,0]]]],
+ st:[[0.8,'Dopo il RESET','Porta vuota → INT_OUTPUT = 1 subito: va sempre filtrato.',['INT_OUTPUT']],[3,'La CPU scrive','CS·WR attivi (o WR = MEMRD nel trucco del prof); INT_OUTPUT scende.',['CS·WR','D (CPU)','INT_OUTPUT']],
+  [5,'Dato fuori','OBF = 1: c\'è un byte per EXT su DATA_OUT.',['OBF','DATA_OUT']],[6.5,'EXT conferma','EXT pulsa ACK, OBF torna 0.',['ACK','OBF']],[9,'Di nuovo pronta','INT_OUTPUT = 1: si può scrivere ancora.',['INT_OUTPUT']]]}};
+let hsMode='in',hsStep=0;
+function drawHS(){const m=HS[hsMode],W=900,Lx=140,rh=74,T=14,H=T+m.sig.length*rh+8,X=t=>Lx+t/12*(W-Lx-16),st=m.st[hsStep];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramma temporale"><rect x="${X(st[0])-1.5}" y="0" width="3" height="${H}" fill="var(--hi)"/>`;
+ m.sig.forEach(([nm,seg],k)=>{const y0=T+k*rh,hi=y0+12,lo=y0+50,hl=st[3].includes(nm),col=hl?'var(--hi)':'var(--co)';
+  s+=`<text x="6" y="${y0+37}" style="font-size:17px;${hl?'fill:var(--hi)':''}">${nm}</text>`;
+  if(typeof seg[0][1]==='number'){let d='';seg.forEach(([t,v],i)=>{const x=X(t),yy=v?hi:lo;d+=i?` H${x} V${yy}`:`M${x} ${yy}`});s+=`<path d="${d} H${X(12)}" fill="none" stroke="${col}" stroke-width="${hl?5:3}"/>`}
+  else seg.forEach(([t,v],i)=>{const x1=X(t),x2=X(i<seg.length-1?seg[i+1][0]:12),mid=(hi+lo)/2;s+=v==='D'?`<path d="M${x1} ${mid}L${x1+8} ${hi}H${x2-8}L${x2} ${mid}L${x2-8} ${lo}H${x1+8}Z" fill="color-mix(in srgb,${col} 22%,transparent)" stroke="${col}" stroke-width="3"/>`:`<path d="M${x1} ${mid}H${x2}" stroke="var(--lo)" stroke-width="2.5" stroke-dasharray="5 5"/>`})});
+ $('#hsFig').innerHTML=s+'</svg>';$('#hsT').textContent=(hsStep+1)+' / '+m.st.length+' · '+st[1];$('#hsTxt').textContent=st[2];$('#hsPrev').disabled=hsStep===0;$('#hsNext').disabled=hsStep===m.st.length-1}
+$('#hsIn').onclick=()=>{hsMode='in';hsStep=0;$('#hsIn').setAttribute('aria-pressed','true');$('#hsOut').setAttribute('aria-pressed','false');drawHS()};
+$('#hsOut').onclick=()=>{hsMode='out';hsStep=0;$('#hsOut').setAttribute('aria-pressed','true');$('#hsIn').setAttribute('aria-pressed','false');drawHS()};
+$('#hsPrev').onclick=()=>{hsStep=Math.max(0,hsStep-1);drawHS()};$('#hsNext').onclick=()=>{hsStep=Math.min(HS[hsMode].st.length-1,hsStep+1);drawHS()};
+
+/* ===== BUS CYCLE ===== */
+let cyP=0,cyOE=1;
+const cyTx=[['Fetch','Il DLX preleva LHU R21,0x0002(R20): le porte non sono coinvolte.'],['Indirizzo','BA = 60000002h, half-word a offset 2 → BE3·BE2.'],['Decodifica','BA31*·BA30·BA29 = 1 → CS_INPUT = 1; con OE = 1 anche il CS della porta output.'],
+ ['MEMRD = 1','Le porte input guidano BD; nello stesso istante la porta output (WR = MEMRD) prende PREV.'],['Fine ciclo','MEMRD* sale: i FFD campionano PREV ← BD[23..16] e OE ← EQUAL.']];
+function drawCy(){const p=cyP,oe=cyOE,on=(ps,needOE)=>ps.includes(p)&&(!needOE||oe);const c=(ps,ne)=>on(ps,ne)?'w1':'w0',d=(ps,ne)=>on(ps,ne)?'wd':'w0';
+ let s=`<svg viewBox="0 0 980 440" role="img" aria-label="Ciclo di lettura con scrittura contemporanea">`;
+ s+=`<rect class="box" x="20" y="150" width="110" height="230" rx="8"/><text x="75" y="273" text-anchor="middle" class="t2">DLX</text>`;
+ s+=`<path class="w ${c([1,2,3,4])} bus" d="M130 175H160V55H200"/><text x="140" y="20" class="halo" style="${p>=1?'fill:var(--hi)':''}">60000002h · BE3·BE2</text>`;
+ s+=`<rect class="g ${p>=2?'on':''}" x="200" y="30" width="130" height="50" rx="6"/><text x="265" y="61" text-anchor="middle">Decoder</text>`;
+ s+=`<path class="w ${c([2,3,4])}" d="M330 55H900M445 55V150M625 55V150M805 55V66"/><text x="340" y="45" class="lb halo">CS_INPUT</text>`;
+ s+=`<path class="w ${c([3])}" d="M130 210H175V118H900M470 118V150M650 118V150M870 118V150"/><text x="200" y="110" class="lb halo">MEMRD</text>`;
+ s+=`<path class="w ${oe?'w1':'w0'}" d="M915 78H825"/><g class="inp ${oe?'on':''}" data-oe="1" role="button"><rect x="915" y="60" width="58" height="36" rx="7"/><text x="944" y="84" text-anchor="middle">OE=${oe}</text></g>`;
+ s+=`<rect class="g ${on([2,3,4],1)?'on':''}" x="785" y="66" width="40" height="26" rx="4"/><text x="805" y="85" text-anchor="middle" style="font-size:14px">&amp;</text>`;
+ s+=`<path class="w ${c([2,3,4],1)}" d="M805 92V150"/>`;
+ [[380,'INPUT_PORT_0',435,462],[560,'INPUT_PORT_1',615,642]].forEach(([x,t,c1,c2])=>{s+=`<rect class="prt ${p===3?'':''}" x="${x}" y="150" width="140" height="90" rx="6"/><text x="${x+70}" y="205" text-anchor="middle" class="dk">${t}</text><text x="${x+52}" y="172" class="lb dk" text-anchor="middle" style="fill:#111">CS</text><text x="${x+90}" y="172" class="lb dk" text-anchor="middle" style="fill:#111">RD</text>`});
+ s+=`<rect class="prt" x="750" y="150" width="160" height="90" rx="6" style="${on([3],1)?'stroke:var(--hi);stroke-width:4':''}"/><text x="830" y="205" text-anchor="middle" class="dk">OUTPUT_PORT</text><text x="805" y="172" text-anchor="middle" class="lb" style="fill:#111">CS</text><text x="870" y="172" text-anchor="middle" class="lb" style="fill:#111">WR</text>`;
+ s+=`<path class="w ${d([3])}" d="M450 240V320H130"/><text x="140" y="310" class="lb halo">BD[23..16]</text>`;
+ s+=`<path class="w ${d([3])}" d="M630 240V362H130"/><text x="140" y="352" class="lb halo">BD[31..24]</text>`;
+ s+=`<path class="w ${p===4?'w1':'w0'}" d="M450 320H735V378H760"/>`;
+ s+=`<rect class="ffd ${p===4?'flash':''}" x="760" y="345" width="150" height="66" rx="6"/><text x="835" y="373" text-anchor="middle" class="dk">PREV[7..0]</text><text x="835" y="396" text-anchor="middle" class="lb" style="fill:#111">FFD×8 · MEMRD*</text>`;
+ s+=`<path class="w ${c([3],1)}" d="M835 345V240"/><text x="845" y="300" class="lb halo">D ← PREV</text>`;
+ s+=`<path class="w ${d([3],1)}" d="M910 195H970"/><text x="918" y="186" class="lb halo">EXT</text>`;
+ $('#cyFig').innerHTML=s+'</svg>';$('#cyT').textContent='Fase '+(p+1)+' / 5 · '+cyTx[p][0];$('#cyTxt').textContent=cyTx[p][1]+(p===3&&!oe?' Con OE = 0 la porta output resta ferma.':'');
+ $('#cyPrev').disabled=p===0;$('#cyNext').disabled=p===4;
+ const v={CS_INPUT:p>=2?1:0,MEMRD:p===3?1:0,OE:oe,'CS_OUT = CS_INPUT·OE':p>=2?oe:0,'WR_OUT = MEMRD':p===3?1:0};
+ $('#cyTT').innerHTML='<thead><tr><th style="text-align:left">Segnale</th><th>Valore</th></tr></thead><tbody>'+Object.entries(v).map(([k,x])=>`<tr class="${x?'cur':''}"><td style="text-align:left">${k}</td><td>${x}</td></tr>`).join('')+'</tbody>'}
+$('#cyNext').onclick=()=>{cyP=Math.min(4,cyP+1);drawCy()};$('#cyPrev').onclick=()=>{cyP=Math.max(0,cyP-1);drawCy()};
+$('#cyFig').onclick=e=>{if(e.target.closest('[data-oe]')){cyOE^=1;drawCy()}};
+
+/* ===== FFD + MUX ===== */
+let ffv='tog',ffQ=0,ffCS=1,ffBD=0x5A,ffH=[];
+const FV={tog:{in1:'Q*',ql:'OUTPUT_ENABLED',nx:q=>q^1,f:q=>String(q),cap:'Toggle: a ogni lettura delle porte lo stato si inverte ("un trasferimento sì e uno no").'},
+ reg:{in1:'BD[23..16]',ql:'PREV[7..0]',nx:()=>ffBD,f:q=>b2(q),cap:'Registro: a fine lettura congela il byte del bus → al ciclo dopo è "quanto letto in precedenza".'},
+ };
+function setVariant(v){ffv=v;ffQ=0;ffH=[];$$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));drawFF()}
+$$('[data-v]').forEach(b=>b.onclick=()=>setVariant(b.dataset.v));
+function drawFF(tick){const V=FV[ffv],n=V.nx(ffQ),D=ffCS?n:ffQ;
+ let s=`<svg viewBox="0 0 820 330" role="img" aria-label="Flip-flop D con multiplexer">`;
+ s+=`<path class="w w${ffCS}" d="M275 46V70"/><g class="inp ${ffCS?'on':''}" data-cs="1" role="button"><rect x="195" y="8" width="160" height="38" rx="7"/><text x="275" y="33" text-anchor="middle">CS_INPUT = ${ffCS}</text></g>`;
+ s+=`<rect x="10" y="88" width="180" height="38" rx="7" class="box"/><text x="100" y="113" text-anchor="middle">${V.in1}</text>`;
+ s+=`<path class="w ${ffCS?'w1':'w0'}" d="M190 107H250"/><text x="196" y="98" class="lb halo">${V.f(n)}</text>`;
+ s+=`<path class="w ${ffCS?'w0':'w1'}" d="M520 112H600V290H215V172H250"/><text x="70" y="177" class="lb">Q (tieni)</text><text x="218" y="163" class="lb halo">${V.f(ffQ)}</text>`;
+ s+=`<polygon class="g on" points="250,62 300,82 300,200 250,220"/><text x="262" y="113">1</text><text x="262" y="178">0</text>`;
+ s+=`<path class="w w1" d="M300 141H370"/><text x="306" y="130" class="lb halo">D=${V.f(D)}</text>`;
+ s+=`<rect class="ffd ${tick?'flash':''}" x="370" y="70" width="150" height="160" rx="6"/><text x="382" y="146" class="dk">D</text><text x="497" y="117" class="dk">Q</text><text x="445" y="180" text-anchor="middle" class="t2 dk">FFD</text>`;
+ s+=`<polyline points="370,200 384,210 370,220" fill="none" stroke="#111" stroke-width="2.5"/><path class="w ${tick?'w1':'w0'}" d="M305 210H370"/><text x="300" y="250" class="lb">MEMRD*</text>`;
+ s+=`<path class="w wd" d="M600 112H800"/><text x="630" y="98" style="font-size:24px;fill:var(--co)">${V.f(ffQ)}</text><text x="630" y="140" class="lb">${V.ql}</text>`;
+ $('#ffFig').innerHTML=s+'</svg>';$('#ffCap').textContent=V.cap;
+ let t;if(ffv==='tog')t=`<thead><tr><th>CS_INPUT</th><th>Q</th><th class="sep">D (prossimo Q)</th></tr></thead><tbody>${[[0,0],[0,1],[1,0],[1,1]].map(([c,q])=>`<tr class="${c===ffCS&&q===ffQ?'cur':''}"><td>${c}</td><td>${q}</td><td class="sep">${c?1-q:q}</td></tr>`).join('')}</tbody>`;
+ else if(ffv==='reg')t=`<thead><tr><th>CS_INPUT</th><th class="sep">D (prossimo PREV)</th></tr></thead><tbody><tr class="${ffCS?'':'cur'}"><td>0</td><td class="sep">PREV (tiene ${b2(ffQ)})</td></tr><tr class="${ffCS?'cur':''}"><td>1</td><td class="sep">BD[23..16] = ${b2(ffBD)}</td></tr></tbody>`; $('#ffTT').innerHTML=t;$('#ffHist').innerHTML=ffH.map(h=>`<span class="sig" style="padding:4px 8px;border-radius:6px;background:${h.cs?'var(--hi)':'var(--zone)'};color:${h.cs?'#111':'var(--ink)'}">${h.cs?'CS=1':'CS=0'} → ${h.q}</span>`).join('')}
+$('#ffFig').onclick=e=>{if(e.target.closest('[data-cs]')){ffCS^=1;drawFF()}};
+$('#ffClk').onclick=()=>{const V=FV[ffv];if(ffCS)ffQ=V.nx(ffQ);ffH.push({cs:ffCS,q:V.f(ffQ)});if(ffH.length>10)ffH.shift();ffBD=Math.floor(Math.random()*256);drawFF(1)};
+$('#ffRst').onclick=()=>{ffQ=0;ffH=[];drawFF()};
+
+/* ===== EQUAL ===== */
+const eqNodes=[];const eqA=0x42,eqB=0x46;
+for(let i=0;i<8;i++){const y=14+i*56;eqNodes.push({id:'a'+i,t:'in',label:'BD'+(16+i),x:20,y,w:112,h:24,fs:14,v:(eqA>>i)&1,bx:160},{id:'b'+i,t:'in',label:'BD'+(24+i),x:20,y:y+28,w:112,h:24,fs:14,v:(eqB>>i)&1,bx:176},{id:'x'+i,t:'xnor',ins:['a'+i,'b'+i],x:210,y:y+6,h:40,bx:320+i*14})}
+eqNodes.push({id:'A',t:'and',ins:[...Array(8)].map((_,i)=>'x'+i),x:470,y:154,h:156},{id:'Z',t:'out',ins:['A'],label:'EQUAL',x:580,y:214});
+const eqSim=LogicSim($('#eqSim'),$('#eqCtl'),{vb:[760,470],nodes:eqNodes,aria:'Comparatore a 8 bit',after:sim=>{
+ const A=[...Array(8)].reduce((p,_,i)=>p|(sim.vals['a'+i]<<i),0),B=[...Array(8)].reduce((p,_,i)=>p|(sim.vals['b'+i]<<i),0);
+ $('#eqTT').innerHTML=`<table class="tt"><thead><tr><th>bit i</th><th>BD[16+i]</th><th>BD[24+i]</th><th class="sep">XNOR</th></tr></thead><tbody>${[7,6,5,4,3,2,1,0].map(i=>{const x=1-(sim.vals['a'+i]^sim.vals['b'+i]);return`<tr class="${sim.done()&&!x?'cur':''}"><td>${i}</td><td>${sim.vals['a'+i]}</td><td>${sim.vals['b'+i]}</td><td class="sep">${sim.known('x'+i)?x:'?'}</td></tr>`}).join('')}</tbody></table>`;
+ $('#eqCap').innerHTML=`IN_0 = <span class="sig">${b2(A)}</span>, IN_1 = <span class="sig">${b2(B)}</span> → ${sim.done()?(A===B?'<b>EQUAL = 1</b>: tutti gli XNOR a 1.':'<b>EQUAL = 0</b>: le righe evidenziate sono i bit diversi.'):'propagazione in corso…'}`}});
+const eqSet=(A,B)=>{const o={};for(let i=0;i<8;i++){o['a'+i]=(A>>i)&1;o['b'+i]=(B>>i)&1}eqSim.set(o)};
+$('#eqSame').onclick=()=>{const v=Math.floor(Math.random()*256);eqSet(v,v)};$('#eqRnd').onclick=()=>eqSet(Math.floor(Math.random()*256),Math.floor(Math.random()*256));
+
+/* ===== INT_DLX ===== */
+const intSim=LogicSim($('#intSim'),$('#intCtl'),{vb:[820,310],aria:'Rete INT_DLX',nodes:[
+ {id:'I0',t:'in',label:'INT_INPUT_0',x:20,y:30,w:160,v:1,bx:200},{id:'I1',t:'in',label:'INT_INPUT_1',x:20,y:100,w:160,v:1,bx:218},{id:'IO',t:'in',label:'INT_OUTPUT',x:20,y:170,w:160,v:1,bx:236},{id:'OE',t:'in',label:'OE',x:20,y:240,w:160,v:0,bx:254},
+ {id:'n',t:'not',ins:['OE'],x:282,y:238,h:40,bx:360},{id:'a1',t:'and',ins:['I0','I1','n'],x:410,y:20},{id:'a2',t:'and',ins:['I0','I1','IO','OE'],x:410,y:130},
+ {id:'o',t:'or',ins:['a1','a2'],x:560,y:80,h:64},{id:'Z',t:'out',ins:['o'],label:'INT_DLX',x:650,y:94}],
+ bend:{'a1>o':520,'a2>o':535},
+ after:sim=>{truth($('#intTT'),sim,['I0','I1','IO','OE'],['IN_0','IN_1','OUT','OE'],r=>{const z=(r[0]&r[1]&(1-r[3]))|(r[0]&r[1]&r[2]&r[3]);return{cells:[z]}},['INT_DLX']);
+  const v=sim.vals;let t;if(!sim.done())t='Il segnale sta attraversando le porte…';else if(!(v.I0&&v.I1))t='Manca un byte in input: la lettura a 16 bit deve prenderli entrambi, si aspetta.';
+  else if(!v.OE)t='L\'output non partecipa al prossimo trasferimento: INT_OUTPUT viene ignorato.';else if(!v.IO)t='Serve l\'output ma è ancora piena: se il DLX leggesse ora il dato andrebbe perso.';else t='Tutte e tre pronte: una sola LHU legge, scrive e fa avanzare la rete.';
+  $('#intCap').textContent=t}});
+
+/* ===== HANDLER ===== */
+const HC=[[['LHI R20,0x6000','R20 = 60000000h',{R20:0x60000000},'Nessun ciclo di bus: LHI carica i 16 bit alti.'],['LHU R21,0x0002(R20)','legge le porte',{R21:0x4242},'Lettura a 60000002h (BE3·BE2): CS_INPUT; la rete scrive l\'output nello stesso ciclo.'],['LHI R20,0xF420','R20 = F4200000h',{R20:0xF4200000},'Nessun ciclo di bus.'],['SH R21,0x2220(R20)','scrive a F4202220h',{},'Scrittura in RAM, BE3·BE2, MEMWR.'],['RFE','ritorno',{},'PC ← IAR: riprende il programma interrotto.']],
+ [['LHI R20,0x7000','R20 = 70000000h',{R20:0x70000000},'Nessun ciclo di bus.'],['LHU R21,0x0000(R20)','16 bit dalle porte',{R21:0xA53C},'Lettura a 70000000h, BE1·BE0.'],['SB R0,0x0002(R20)','reset P_PREMUTO',{},'Scrittura dummy: genera RESET_P = …·BE2·MEMWR.'],['LHI R20,0x8000','R20 = 80000000h',{R20:0x80000000},'Nessun ciclo di bus.'],['SH R21,0x0004(R20)','scrive a 80000004h',{},'Scrittura in RAM.'],['RFE','ritorno',{},'PC ← IAR.']],
+ [['LHI R20,0x4000','R20 = 40000000h',{R20:0x40000000},'Nessun ciclo di bus.'],['LBU R21,0x0003(R20)','legge OE',{R21:0},'Lettura a 40000003h: CS_READ_STATUS, OE arriva su BD24.'],['BNEQZ R21,output','OE=1 → output',{},'R21 = 0: nessun salto, tocca all\'input.'],['LHI R22,0x8000','R22 = 80000000h',{R22:0x80000000},'Nessun ciclo di bus.'],['LHU R21,0x0000(R20)','16 bit dalle porte',{R21:0x3C5A},'Lettura a 40000000h, BE1·BE0.'],['SH R21,0x0040(R22)','scrive a 80000040h',{},'Scrittura in RAM.'],['RFE','ritorno',{},'PC ← IAR.'],['SB R0,0x0002(R20)','output: dummy',{},'Scrittura a 40000002h: CS_OUTPUT, la porta prende SAMPLED_XOR.'],['RFE','ritorno',{},'PC ← IAR.']]];
+let hS=0,hI=0;
+function drawH(){const code=HC[hS];$('#hCode').innerHTML=code.map((c,i)=>`<div class="${i===hI?'cur':''}" data-h="${i}"><span class="a">${hx(i*4)}</span><span><span class="k">${c[0]}</span> <span class="c">; ${c[1]}</span></span></div>`).join('');
+ const regs={R20:0,R21:0,R22:0};for(let i=0;i<=hI;i++)Object.assign(regs,code[i][2]);
+ $('#hRegs').innerHTML=Object.entries(regs).map(([k,v])=>`<div class="reg"><small>${k}</small><b>${hx(v)}</b></div>`).join('')+`<div class="reg"><small>PC</small><b>${code[hI][0]==='RFE'?'← IAR':hx(hI*4)}</b></div>`;
+ $('#hBus').textContent=code[hI][3];$('#hPrev').disabled=hI===0;$('#hNext').disabled=hI===code.length-1}
+$('#hCode').onclick=e=>{const d=e.target.closest('[data-h]');if(d){hI=+d.dataset.h;drawH()}};
+$('#hSel').onchange=e=>{hS=+e.target.value;hI=0;drawH()};$('#hNext').onclick=()=>{hI=Math.min(HC[hS].length-1,hI+1);drawH()};$('#hPrev').onclick=()=>{hI=Math.max(0,hI-1);drawH()};
+function lhi(){let a=parseInt($('#lhiIn').value,16);if(isNaN(a)){$('#lhiOut').textContent='Indirizzo non valido';return}a=a>>>0;let hi=a>>>16,lo=a&0xFFFF;const neg=lo>=0x8000,h4=n=>n.toString(16).toUpperCase().padStart(4,'0');let off=lo;if(neg){hi=(hi+1)&0xFFFF;off=lo-0x10000}
+ $('#lhiOut').textContent=`LHI R20,0x${h4(hi)}\nSH  R21,${neg?'-0x'+h4(-off):'0x'+h4(off)}(R20)   ; ${hx(a)}h${neg?'\n; '+h4(lo)+'h ha il bit 15 a 1: diventa '+off:''}`}
+$('#lhiIn').addEventListener('input',lhi);$$('[data-lhi]').forEach(b=>b.onclick=()=>{$('#lhiIn').value=b.dataset.lhi;lhi()});
+
+/* ===== EXAM 3 FEB SIM ===== */
+let EX;const exReset=()=>{EX={ph:0,oe:0,prev:0,ready:1,a:0x3A,b:0x7F,eq:0,out:null,log:[],msg:''}};exReset();
+const exCaps=['Fase 1 · dati pronti nelle porte: INT_DLX decide se interrompere.','Fase 2 · LHU 60000002h: CS_INPUT e MEMRD a 1, dati su BD, EQUAL calcolato.','Fase 3 · fine ciclo (MEMRD*↑): OE ← EQUAL, PREV ← IN_0.'];
+const exInt=()=>EX.oe?EX.ready:1;
+function drawEx(){const p=EX.ph,rd=p===1,eqK=p>=1,oe=EX.oe;const w=v=>v?'w1':'w0';
+ let s=`<svg viewBox="0 0 900 330" role="img" aria-label="Rete completa del 3 febbraio 2026">`;
+ s+=`<text x="20" y="29" class="lb">CS_INPUT</text><path class="w ${w(rd)}" d="M110 24H880"/><text x="20" y="57" class="lb">MEMRD</text><path class="w ${w(rd)}" d="M110 52H880"/>`;
+ s+=`<path class="w ${rd?'wd':'w0'}" d="M170 108H230V140H260M230 108H410V250H440"/><text x="244" y="98" class="lb halo">BD[23..16]</text>`;
+ s+=`<path class="w ${rd?'wd':'w0'}" d="M170 198H240V170H260"/><text x="176" y="222" class="lb halo">BD[31..24]</text>`;
+ [['INPUT_PORT_0',EX.a,80],['INPUT_PORT_1',EX.b,170]].forEach(([t,v,y])=>{s+=`<rect class="prt" x="20" y="${y}" width="150" height="56" rx="6" style="${p===0?'stroke:var(--hi);stroke-width:4':''}"/><text x="95" y="${y+23}" text-anchor="middle" class="lb" style="fill:#111">${t}</text><text x="95" y="${y+46}" text-anchor="middle" class="dk">${b2(v)}</text>`});
+ s+=`<rect class="g ${eqK&&EX.eq?'on':''}" x="260" y="120" width="120" height="70" rx="6"/><text x="320" y="150" text-anchor="middle">EQUAL</text><text x="320" y="174" text-anchor="middle">${eqK?EX.eq:'?'}</text>`;
+ s+=`<path class="w ${eqK?w(EX.eq):'wu'}" d="M380 155H440"/>`;
+ s+=`<path class="w ${w(rd)}" d="M505 24V110"/><path class="w ${w(p===2)}" d="M470 52V110"/>`;
+ s+=`<rect class="ffd ${p===2?'flash':''}" x="440" y="110" width="130" height="80" rx="6"/><text x="505" y="140" text-anchor="middle" class="dk">OE (FFD)</text><text x="505" y="170" text-anchor="middle" class="dk" style="font-size:20px">${oe}</text>`;
+ s+=`<rect class="ffd ${p===2?'flash':''}" x="440" y="222" width="130" height="58" rx="6"/><text x="505" y="244" text-anchor="middle" class="dk">PREV</text><text x="505" y="268" text-anchor="middle" class="dk">${b2(EX.prev)}</text>`;
+ s+=`<path class="w ${w(rd)}" d="M590 24V79H612"/><path class="w ${w(oe)}" d="M570 150H595V93H612"/>`;
+ s+=`<path d="M612 66H632A20 20 0 0 1 632 106H612Z" class="g ${rd&&oe?'on':''}"/><path class="w ${w(rd&&oe)}" d="M652 86H740V140"/>`;
+ s+=`<path class="w ${w(rd)}" d="M820 52V140"/><path class="w ${rd&&oe?'w1':'w0'}" d="M570 251H780V230"/><text x="600" y="243" class="lb halo">PREV → D</text>`;
+ s+=`<rect class="prt" x="700" y="140" width="170" height="90" rx="6" style="${rd&&oe?'stroke:var(--hi);stroke-width:4':''}"/><text x="785" y="178" text-anchor="middle" class="dk">OUTPUT_PORT</text><text x="785" y="206" text-anchor="middle" class="dk">${rd&&oe?'riceve '+b2(EX.prev):EX.ready?'vuota':'piena'}</text>`;
+ s+=`<text x="733" y="160" class="lb" style="fill:#111">CS</text><text x="812" y="160" class="lb" style="fill:#111">WR</text>`;
+ s+=`<circle class="lampc ${p===0&&exInt()?'on':''}" cx="716" cy="285" r="12"/><text x="736" y="291" class="halo">INT_DLX = ${exInt()}</text>`;
+ $('#exFig').innerHTML=s+'</svg>';$('#exCap').textContent=EX.msg||exCaps[p];
+ $('#exAck').disabled=!!EX.ready;
+ $('#exLog').innerHTML='<thead><tr><th>#</th><th>IN_0</th><th>IN_1</th><th>EQ</th><th>OE</th><th class="sep">output riceve</th></tr></thead><tbody>'+(EX.log.length?EX.log.slice(-8).map(r=>`<tr class="${r.out!=null?'cur':''}"><td>${r.n}</td><td>${b2(r.a)}</td><td>${b2(r.b)}</td><td>${r.eq}</td><td>${r.oe}</td><td class="sep">${r.out!=null?b2(r.out):'—'}</td></tr>`).join(''):'<tr><td colspan="6">nessun trasferimento ancora</td></tr>')+'</tbody>'}
+$('#exNext').onclick=()=>{EX.msg='';
+ if(EX.ph===0){const a=parseInt($('#exA').value,16),b=parseInt($('#exB').value,16);EX.a=isNaN(a)?0:a&255;EX.b=isNaN(b)?0:b&255;if(!exInt()){EX.msg='INT_DLX = 0: l\'output serve ma è piena. Premi "EXT #2: ACK".';drawEx();return}EX.eq=EX.a===EX.b?1:0;EX.out=EX.oe?EX.prev:null;EX.ph=1}
+ else if(EX.ph===1){EX.log.push({n:EX.log.length+1,a:EX.a,b:EX.b,eq:EX.eq,oe:EX.oe,out:EX.out});if(EX.oe)EX.ready=0;EX.prev=EX.a;EX.oe=EX.eq;EX.ph=2}
+ else{EX.ph=0;const v=Math.floor(Math.random()*256),same=Math.random()<.45;$('#exA').value=v.toString(16).toUpperCase();$('#exB').value=(same?v:(v+1+Math.floor(Math.random()*254))&255).toString(16).toUpperCase()}
+ drawEx()};
+$('#exAck').onclick=()=>{EX.ready=1;EX.msg='EXT #2 ha preso il byte: porta di nuovo vuota, INT_OUTPUT = 1.';drawEx()};
+$('#exRst').onclick=()=>{exReset();drawEx()};
+$('#exEq').onclick=()=>{const v=Math.floor(Math.random()*256).toString(16).toUpperCase();$('#exA').value=$('#exB').value=v};
+$('#exNe').onclick=()=>{const v=Math.floor(Math.random()*256);$('#exA').value=v.toString(16).toUpperCase();$('#exB').value=((v+37)&255).toString(16).toUpperCase()};
+
+/* ===== GUIDED PAPER SOLUTION (23 dic 2025) ===== */
+const PS=[
+ ['Sottolinea la traccia','Dati del problema',
+  'EPROM 1 GB (bassi) · RAM 2560 MB (alti)\nIN_0, IN_1: solo letture contemporanee a 16 bit\nCiclo: lettura 16 bit → scrittura 8 bit su OUTPUT\nOUTPUT ← IN_0 XOR IN_1 (letti prima), fatto da rete\nDati letti → 80000040h',
+  'Ogni parola chiave diventa un pezzo di rete: "prima… poi…" = alternanza, "XOR" = porte XOR, "letti precedentemente" = registro.',
+  'Partire dal disegno senza aver estratto i vincoli: il testo dice che soluzioni via software non sono valide, quindi alternanza e XOR vanno in hardware.'],
+ ['Mappa delle memorie','Scomposizione in potenze di 2',
+  'RAM_H  80000000h:FFFFFFFFh  4 banchi da 512 MB\nRAM_L  60000000h:7FFFFFFFh  4 banchi da 128 MB\nEPROM  00000000h:3FFFFFFFh  4 banchi da 256 MB',
+  '2560 = 2048 + 512. Il pezzo più grande va in cima, così ogni blocco parte da un multiplo della sua taglia.',
+  'Scrivere la taglia del banco uguale a quella del blocco: ogni blocco è fatto di 4 banchi da 1/4 (512 MB → 4×128 MB).'],
+ ['Indirizzi delle porte','Il buco libero',
+  'Libero: 40000000h:5FFFFFFFh\nCS_INPUT        40000000/1h  (16 bit)\nCS_OUTPUT       40000002h\nCS_READ_STATUS  40000003h',
+  'Tutte le porte nello stesso buco, distinte dai BE: lane 0-1 per l\'input, lane 2 per l\'output, lane 3 per lo stato.',
+  'Mettere input e output allo stesso indirizzo: qui l\'output avviene in un ciclo di scrittura separato, quindi serve un CS suo.'],
+ ['Decodifica','Bit minimi + BE',
+  'CS_RAM_H_i     = BA31·BEi\nCS_RAM_L_i     = BA31*·BA30·BA29·BEi\nCS_INPUT       = BA31*·BA30·BA29*·BE0·BE1\nCS_OUTPUT      = BA31*·BA30·BA29*·BE2\nCS_READ_STATUS = BA31*·BA30·BA29*·BE3·MEMRD\nCS_EPROM_i     = BA31*·BA30*·BEi',
+  'Si usano solo i bit che distinguono un blocco dagli altri (decodifica semplificata), poi BEi per scegliere il banco.',
+  'Dimenticare MEMRD su CS_READ_STATUS: i buffer 3-state guiderebbero il bus anche durante una scrittura.'],
+ ['Porte in input','Collegamenti',
+  'INPUT_PORT_0: CS=CS_INPUT RD=MEMRD D→BD[7..0]  INT_INPUT_0\nINPUT_PORT_1: CS=CS_INPUT RD=MEMRD D→BD[15..8] INT_INPUT_1\nSTB/IBF verso EXT#0/#1, RESET=RESET',
+  'Stesso CS e lane adiacenti: una sola LHU a 40000000h legge 16 bit insieme.',
+  'Collegare le due porte alla stessa lane o dare CS diversi: la lettura non sarebbe più contemporanea.'],
+ ['XOR + registro','SAMPLED_XOR[7..0]',
+  'XOR[i] = BD[i] XOR BD[i+8]      (i = 0..7)\nMUX sel=CS_INPUT  1: XOR[7..0]  0: SAMPLED_XOR\nFFD×8: clock=MEMRD*  A_RES=RESET\n→ SAMPLED_XOR[7..0]',
+  'Lo XOR va calcolato quando i byte sono sul bus (lettura) e congelato, perché la scrittura avviene in un ciclo successivo.',
+  'Collegare XOR[7..0] direttamente alla porta output: nel ciclo di scrittura su BD c\'è tutt\'altro.'],
+ ['Porta in output','Collegamenti',
+  'OUTPUT_PORT: CS=CS_OUTPUT  WR=MEMWR\n             D ← SAMPLED_XOR[7..0]  INT_OUTPUT\nACK/OBF verso EXT#2, RESET=RESET',
+  'Il dato arriva dalla rete, non dal bus: il software fa solo una scrittura "dummy" per generare CS e WR.',
+  'Collegare D della porta a BD: lo XOR lo farebbe il software, soluzione non valida per il testo.'],
+ ['Rete di alternanza','QR, QW e OUTPUT_ENABLED',
+  'FFD QR: MUX sel=CS_INPUT (1: QR*, 0: QR) clock=MEMRD*\nFFD QW: MUX sel=CS_OUTPUT (1: QW*, 0: QW) clock=MEMWR*\nOUTPUT_ENABLED = QR XOR QW',
+  'Dopo una lettura QR ≠ QW → tocca all\'output; dopo la scrittura tornano uguali → tocca all\'input.',
+  'Un solo FFD con clock MEMRD*: la scrittura non verrebbe mai "vista" e lo stato non tornerebbe indietro.'],
+ ['INT_DLX','Chi può interrompere',
+  'INT_DLX = INT_INPUT_0·INT_INPUT_1·OUTPUT_ENABLED*\n        + INT_OUTPUT·OUTPUT_ENABLED',
+  'In ogni fase contano solo le porte di quella fase: le due input quando OE = 0, l\'output quando OE = 1.',
+  'Non filtrare INT_OUTPUT: dopo il RESET la porta è vuota e vale 1, il DLX entrerebbe subito nell\'handler.'],
+ ['Lettura dello stato','Buffer 3-state',
+  "3-state, enable CS_READ_STATUS:\n  '0000000'       → BD[31..25]\n  OUTPUT_ENABLED  → BD[24]",
+  'C\'è un solo handler a 00000000h: deve sapere se gestire input o output leggendo OE.',
+  'Lasciare BD[31..25] scollegati: LBU leggerebbe bit casuali e BNEQZ sbaglierebbe ramo.'],
+ ['Interrupt handler','Punto c',
+  '00000000: LHI   R20,0x4000\n00000004: LBU   R21,0x0003(R20)  ; OE\n00000008: BNEQZ R21,output\n0000000C: LHI   R22,0x8000\n00000010: LHU   R21,0x0000(R20)  ; 16 bit\n00000014: SH    R21,0x0040(R22)  ; 80000040h\n00000018: RFE\noutput    SB    R0,0x0002(R20)   ; dummy\n00000020: RFE',
+  'Prima si legge lo stato, poi un solo trasferimento per interrupt. R20-R25 non vanno salvati.',
+  'Dimenticare RFE in uno dei due rami, o scrivere un valore calcolato in SB: il dato lo fornisce la rete, va bene R0.'],
+ ['Interfacciamento banchi','Un disegno per blocco',
+  'RAM_H: BA[30..2]→A[28..0] RD=MEMRD WR=MEMWR CS_RAM_H_i\nRAM_L: BA[28..2]→A[26..0] RD=MEMRD WR=MEMWR CS_RAM_L_i\nEPROM: BA[29..2]→A[27..0] RD=MEMRD CS_EPROM_i\nbanco i ↔ BD[8i+7..8i]',
+  'Banco da 2ⁿ byte: n linee di indirizzo, prese da BA[n+1..2] perché BA1/BA0 sono già diventati BE.',
+  'Collegare A[..] a partire da BA0, o dare WR alle EPROM.'],
+ ['Criticità (punto a)','Da scrivere in testa',
+  '• alternanza garantita da QR/QW: nessuna lettura\n  persa né scrittura doppia\n• XOR congelato a fine lettura: dato stabile\n• INT_DLX abilita solo le porte della fase corrente',
+  'Il prof chiede di "evidenziare eventuali criticità": è il punto dove spieghi perché la rete garantisce l\'integrità.',
+  'Lasciare vuoto il punto a o descrivere solo l\'handler: va spiegata la rete.']];
+let pI=0;
+function drawPaper(){$('#pSteps').innerHTML=PS.map((s,i)=>`<button class="step ${i===pI?'cur':i<pI?'done':''}" data-p="${i}"><span class="n">${i+1}</span><span>${s[0]}</span></button>`).join('');
+ const s=PS[pI];$('#pPaper').textContent='— '+s[1]+' —\n'+s[2];$('#pWhy').innerHTML='<b>Perché</b>'+esc(s[3]);$('#pErr').innerHTML='<b>Errore tipico da evitare</b>'+esc(s[4]);
+ $('#pPrev').disabled=pI===0;$('#pNext').disabled=pI===PS.length-1}
+$('#pSteps').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pI=+b.dataset.p;drawPaper()}};
+$('#pPrev').onclick=()=>{pI=Math.max(0,pI-1);drawPaper()};$('#pNext').onclick=()=>{pI=Math.min(PS.length-1,pI+1);drawPaper()};
+
+/* ===== PATTERN ===== */
+const PAT=[['"contemporaneamente… inviare all\'output"','OUTPUT: CS = CS_INPUT·COND, WR = MEMRD, D dalla rete','8 gen 25 · 3 feb 26','s-cycle'],['"quanto letto in precedenza"','Registro FFD×8 + MUX(CS_INPUT), clock MEMRD*','16 gen 26 · 3 feb 26','s-ffd'],
+ ['"nel secondo trasferimento"','FFD toggle: D = MUX(CS_INPUT; Q*, Q)','16 gen 26','s-ffd'],['"prima leggi, poi scrivi"','QR (MEMRD*) e QW (MEMWR*), OE = QR XOR QW, stato con 3-state','23 dic 25','s-paper'],
+ ['"identici", "uguaglianza"','EQUAL = AND di 8 XNOR','3 feb 26','s-eq'],['"XOR bit a bit"','8 porte XOR, campionate in FFD×8 se servono dopo','23 dic 25 · 16 gen 26','s-paper'],['"pulsante P"','FFD con clock P e D = 1, reset via scrittura dummy','8 gen 25','s-handler'],
+ ['"output pronta" durante la lettura','FFD OUTPUT_PORT_READY (D = INT_OUTPUT, clock MEMRD); CS_OUT = CS_INPUT·OUTPUT_PORT_READY','8 gen 25','s-cycle'],['"trasferimenti a 16 bit da due porte"','Stesso CS_INPUT, lane adiacenti (BE1·BE0 o BE3·BE2), una sola LHU','8 gen 25 · 23 dic 25 · 3 feb 26','s-banks']];
+$('#patBody').innerHTML=PAT.map(r=>`<tr data-go="${r[3]}" style="cursor:pointer"><td><b>${esc(r[0])}</b></td><td class="sig" style="font-weight:600">${esc(r[1])}</td><td style="color:var(--mute)">${r[2]}</td></tr>`).join('');
+
+/* ===== QUIZ / MINI-ESAME ===== */
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const h4=n=>(n&0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+const sg=s=>`<span class="sig">${esc(s)}</span>`;
+const mkQ=(t,q,correct,wrongs,exp,extra={},keep)=>{const set=[correct];wrongs.forEach(w=>{if(!set.includes(w))set.push(w)});const opts=keep?set.slice(0,4):shuffle(set.slice(0,4));return{t,q,opts,ok:opts.indexOf(correct),exp,...extra}};
+const beStr=(off,s)=>[3,2,1,0].filter(i=>i>=off&&i<off+s).map(i=>'BE'+i).join('·');
+const OFFICIAL=[
+ {n:'3 feb 2026',preset:0,ports:'IN_0, IN_1 lette con LHU a 60000002h',net:'EQUAL dei byte letti → OE; PREV ← IN_0;\n      OUTPUT riceve PREV durante la lettura',int:'A',acc:[['LHU',0x60000002,2]],dest:0xF4202220,reg:'R20',st:'SH',code:'LHI R20,0xF420 · SH R21,0x2220(R20)'},
+ {n:'8 gen 2025',preset:1,ports:'LHU a 70000000h · SB R0 a 70000002h (RESET_P)',net:'pulsante P, SWITCH_BUS, OUTPUT_PORT_READY',int:'D',acc:[['LHU',0x70000000,2],['SB',0x70000002,1]],dest:0x80000004,reg:'R20',st:'SH',code:'LHI R20,0x8000 · SH R21,0x0004(R20)'},
+ {n:'23 dic 2025',preset:2,ports:'LHU a 40000000h · SB a 40000002h · LBU a 40000003h',net:'alternanza QR/QW, XOR in SAMPLED_XOR',int:'B',acc:[['LBU',0x40000003,1],['LHU',0x40000000,2],['SB',0x40000002,1]],dest:0x80000040,reg:'R22',st:'SH',code:'LHI R22,0x8000 · SH R21,0x0040(R22)'},
+ {n:'16 gen 2026',preset:3,ports:'IN letta con LBU a 20000000h',net:'toggle OE, PREV_DATA, BD XOR PREV_DATA',int:'C',acc:[['LBU',0x20000000,1]],dest:0xC0000003,reg:'R20',st:'SB',code:'LHI R20,0xC000 · SB R21,0x0003(R20)'}];
+const inN=(id,label,y,bx,v)=>({id,t:'in',label,x:20,y,w:170,v,bx});
+const sop=(iv,L,a2,vb)=>({vb:[820,310],nodes:[inN('I0',L[0],30,205,iv.I0),inN('I1',L[1],100,220,iv.I1),inN('IO',L[2],170,235,iv.IO),inN('OE','OE',240,250,iv.OE),
+ {id:'n',t:'not',ins:['OE'],x:282,y:238,h:40,bx:360},{id:'a1',t:'and',ins:['I0','I1','n'],x:410,y:20},{id:'a2',t:'and',ins:a2,x:410,y:130},
+ {id:'o',t:'or',ins:['a1','a2'],x:560,y:80,h:64},{id:'Z',t:'out',ins:['o'],label:'INT_DLX',x:650,y:94}],bend:{'a1>o':520,'a2>o':535}});
+const INTV={
+ A:{f:'INT_INPUT_0·INT_INPUT_1·OE* + INT_INPUT_0·INT_INPUT_1·INT_OUTPUT·OE',ins:[['I0','INT_INPUT_0'],['I1','INT_INPUT_1'],['IO','INT_OUTPUT'],['OE','OE']],terms:v=>[v.I0&v.I1&(1-v.OE),v.I0&v.I1&v.IO&v.OE],spec:iv=>sop(iv,['INT_INPUT_0','INT_INPUT_1','INT_OUTPUT'],['I0','I1','IO','OE'])},
+ B:{f:'INT_INPUT_0·INT_INPUT_1·OE* + INT_OUTPUT·OE',ins:[['I0','INT_INPUT_0'],['I1','INT_INPUT_1'],['IO','INT_OUTPUT'],['OE','OE']],terms:v=>[v.I0&v.I1&(1-v.OE),v.IO&v.OE],spec:iv=>sop(iv,['INT_INPUT_0','INT_INPUT_1','INT_OUTPUT'],['IO','OE'])},
+ C:{f:'INT_IN·OE* + INT_IN·INT_OUT·OE',ins:[['I0','INT_IN'],['IO','INT_OUT'],['OE','OE']],terms:v=>[v.I0&(1-v.OE),v.I0&v.IO&v.OE],spec:iv=>({vb:[820,260],nodes:[inN('I0','INT_IN',30,205,iv.I0),inN('IO','INT_OUT',110,220,iv.IO),inN('OE','OE',190,235,iv.OE),
+  {id:'n',t:'not',ins:['OE'],x:282,y:188,h:40,bx:360},{id:'a1',t:'and',ins:['I0','n'],x:410,y:20},{id:'a2',t:'and',ins:['I0','IO','OE'],x:410,y:120},
+  {id:'o',t:'or',ins:['a1','a2'],x:560,y:70,h:64},{id:'Z',t:'out',ins:['o'],label:'INT_DLX',x:650,y:84}],bend:{'a1>o':520,'a2>o':535}})},
+ D:{f:'INT_A·INT_B',ins:[['I0','INT_A'],['I1','INT_B']],terms:v=>[v.I0&v.I1],spec:iv=>({vb:[640,170],nodes:[inN('I0','INT_A',30,230,iv.I0),inN('I1','INT_B',110,245,iv.I1),
+  {id:'a',t:'and',ins:['I0','I1'],x:320,y:62},{id:'Z',t:'out',ins:['a'],label:'INT_DLX',x:440,y:68}]})}};
+function genExercise(){
+ const X=pick(OFFICIAL),LQ=layout(presets[X.preset]),mem=LQ.blocks.filter(d=>d.t!=='P');
+ const sum=t=>LQ.blocks.filter(d=>d.t===t).reduce((a,d)=>a+d.s,0);
+ const sc={X,LQ,e:sum('E'),r:sum('R')};
+ const Q=[];
+ // 1 frase -> rete
+ const pr=pick(PAT);
+ Q.push(mkQ('Dal testo alla rete',`La traccia dice ${sg(pr[0])}. Cosa metti sul foglio?`,pr[1],shuffle(PAT.filter(x=>x!==pr).map(x=>x[1])),
+  `Questa frase compare in ${esc(pr[2])}. Il pezzo di rete giusto è: ${sg(pr[1])}.`));
+ // 2 banchi
+ const d1=pick(mem);
+ Q.push(mkQ('Mappa · banchi',`Il blocco ${sg(d1.n)} è di ${sz(d1.s)}. Come lo realizzi sul bus dati a 32 bit?`,`4 banchi da ${sz(d1.s/4)}`,[`2 banchi da ${sz(d1.s/2)}`,`1 dispositivo da ${sz(d1.s)}`,`4 banchi da ${sz(d1.s)}`],
+  `Il bus dati ha 4 lane da 8 bit: ogni blocco è fatto di 4 banchi, uno per lane, ognuno grande 1/4 del blocco (${sz(d1.s)} / 4 = ${sz(d1.s/4)}).`));
+ // 3 CS
+ const d2=pick(mem),flip=d2.q.slice(0,-1)+(d2.q.slice(-1)==='0'?'1':'0');
+ const csW=[`CS_${d2.n}_i = ${d2.expr}`,`CS_${d2.n}_i = ${bitsExpr(flip)}·BEi`,...LQ.blocks.filter(o=>o!==d2).map(o=>`CS_${d2.n}_i = ${o.expr}·BEi`)];
+ if(d2.prefix.length>d2.q.length)csW.unshift(`CS_${d2.n}_i = ${bitsExpr(d2.prefix)}·BEi`);
+ Q.push(mkQ('Decodifica',`Con questa mappa, qual è il chip select (semplificato) di ${sg(d2.n)} a ${sg(rng(d2.b,d2.s)+'h')}?`,`CS_${d2.n}_i = ${d2.expr}·BEi`,csW,
+  `${esc(d2.n)} è l'unico blocco i cui indirizzi iniziano con ${sg(d2.q)}: bastano quei bit (decodifica semplificata), più ·BEi per scegliere il banco.`));
+ // 4 indirizzo -> chi risponde
+ const tg=pick(LQ.blocks),ad=tg.b*1048576+rnd(tg.s)*1048576+rnd(262144)*4,kb=LQ.k,top=Math.floor(ad/2**(32-kb)).toString(2).padStart(kb,'0');
+ Q.push(mkQ('Chi risponde?',`Il DLX emette l'indirizzo ${sg(hx(ad)+'h')}. Quale chip select si attiva?`,tg.t==='P'?'CS delle porte':'CS_'+tg.n+'_i',shuffle(LQ.blocks.filter(o=>o!==tg).map(o=>o.t==='P'?'CS delle porte':'CS_'+o.n+'_i')).concat(['nessuno: zona libera']),
+  `I bit alti BA31.. valgono ${sg(top)}: iniziano con ${sg(tg.q)}, il prefisso di ${esc(tg.t==='P'?'PORTE':tg.n)} (${sg(rng(tg.b,tg.s)+'h')}).`));
+ // 5 collegamento banco
+ const d3=pick(mem),n=Math.log2(d3.s)+18,nb=n+2;
+ Q.push(mkQ('Interfacciamento banchi',`Ogni banco di ${sg(d3.n)} è da ${sz(d3.s/4)} (2^${n} byte). Come colleghi gli indirizzi?`,`A[${n-1}..0] ← BA[${n+1}..2]`,[`A[${n-1}..0] ← BA[${n-1}..0]`,`A[${nb-1}..0] ← BA[${nb+1}..2]`,`A[${n}..0] ← BA[${n+2}..2]`],
+  `Un banco da 2^${n} byte ha ${n} linee di indirizzo. BA1 e BA0 non esistono (sono diventati BE), quindi si parte da BA2: A[${n-1}..0] ← BA[${n+1}..2].`));
+ // 6 BE
+ const ins=pick(X.acc),ba=ins[1],off=ba%4;
+ const allBE=[];[1,2,4].forEach(s=>{for(let o=0;o<4;o+=s)allBE.push(beStr(o,s))});
+ Q.push(mkQ('Byte enable',`Nell'handler ufficiale: ${sg(ins[0]+' (indirizzo '+hx(ba)+'h)')}. Quali BE sono attivi?`,beStr(off,ins[2]),shuffle(allBE),
+  `Offset = indirizzo mod 4 = ${off}, dimensione ${ins[2]} byte → si accendono i BE da ${off} a ${off+ins[2]-1}, cioè le lane ${[3,2,1,0].filter(i=>i>=off&&i<off+ins[2]).map(i=>`BD[${8*i+7}..${8*i}]`).join(', ')}.`));
+ // 7 INT_DLX ufficiale (simulazione)
+ const V=INTV[X.int],iv={};V.ins.forEach(([id])=>iv[id]=rnd(2));if(Math.random()<.6)V.ins.filter(([id])=>id!=='OE'&&id!=='IO').forEach(([id])=>iv[id]=1);
+ const terms=V.terms(iv),z=terms.some(t=>t)?1:0;
+ Q.push(mkQ('INT_DLX',`Soluzione ufficiale: ${sg('INT_DLX = '+V.f)}. Con ${sg(V.ins.map(([id,l])=>l+'='+iv[id]).join('  '))} il DLX viene interrotto?`,'0 · no, aspetta',['1 · sì, parte l\'handler'],
+  `${terms.length>1?terms.map((t,k)=>`Termine ${k+1} = ${t}`).join(', '):'AND degli ingressi = '+terms[0]} → INT_DLX = ${z}. ${z?'Tutte le porte del prossimo trasferimento sono pronte.':'Manca una porta che serve: se il DLX partisse ora un dato andrebbe perso.'} Nella simulazione a sinistra puoi cambiare gli ingressi.`,{sim:iv,iv:X.int},true));
+ const qi=Q[Q.length-1];qi.opts=['0 · no, aspetta','1 · sì, parte l\'handler'];qi.ok=z;
+ // 8 toggle OE (16 gen 2026, ufficiale)
+ const N=1+rnd(9),ov=N%2;
+ Q.push(mkQ('Rete sequenziale',`Esame del 16 gen 2026: OE è un FFD toggle (MUX su CS_INPUT: 1 → OE*, 0 → OE; clock MEMRD*), a 0 dopo il RESET. Dopo ${N} letture della porta, quanto vale OE?`,String(ov),[String(1-ov)],
+  `Ogni lettura (CS_INPUT = 1) inverte OE sul fronte di MEMRD*: dopo ${N} letture OE = ${N} mod 2 = ${ov}. Per questo l'output (CS = CS_INPUT·OE) scrive un trasferimento sì e uno no.`,{},true));
+ const qt=Q[Q.length-1];qt.opts=['0','1'];qt.ok=ov;
+ // 9 handler: indirizzo di destinazione ufficiale
+ const dest=X.dest,hi=Math.floor(dest/65536),lo=dest%65536,neg=lo>=0x8000,cH=neg?(hi+1)&0xFFFF:hi,cO=neg?'-0x'+h4(0x10000-lo):'0x'+h4(lo);
+ const fmt=(h,o)=>`LHI ${X.reg},0x${h4(h)} · ${X.st} R21,${o}(${X.reg})`;
+ const lw=neg?[fmt(hi,'0x'+h4(lo)),fmt(hi+1,'0x'+h4(lo)),fmt(hi,'-0x'+h4(0x10000-lo))]:[fmt(lo,'0x'+h4(hi)),fmt(hi+1,'-0x'+h4(0x10000-lo)),fmt(hi,'0x0000')];
+ Q.push(mkQ('Handler · indirizzo',`I dati vanno salvati a ${sg(hx(dest)+'h')}. Quale coppia di istruzioni c'è nella soluzione ufficiale?`,fmt(cH,cO),lw,
+  `LHI carica i 16 bit alti (${h4(hi)}h), l'offset dà i 16 bassi (${h4(lo)}h)${neg?': il bit 15 è a 1, quindi l\'offset è negativo e la parte alta sale di 1.':' < 8000h, quindi è un offset positivo valido.'} Handler ufficiale: ${sg(X.code)}.`));
+ return{sc,Q}}
+let QZ=null;
+function newQuiz(){QZ={...genExercise(),i:0,ans:[]};drawQuiz()}
+function drawQuiz(){const {sc,Q,i,ans}=QZ,q=Q[i],a=ans[i];
+ const X=sc.X;$('#qzTrace').textContent=`— Esame ${X.n} · soluzione ufficiale —\nEPROM ${sz(sc.e)} · RAM ${sz(sc.r)}\nPorte: ${X.ports}\nRete: ${X.net}\nINT_DLX = ${INTV[X.int].f}\nDati letti → ${hx(X.dest)}h`;
+ $('#qzDots').innerHTML=Q.map((_,k)=>`<button class="dot ${k===i?'cur':''} ${ans[k]!=null?(ans[k]===Q[k].ok?'ok':'ko'):''}" data-q="${k}" ${k>ans.length?'disabled':''} aria-label="Domanda ${k+1}">${k+1}</button>`).join('');
+ const right=ans.filter((x,k)=>x===Q[k].ok).length;$('#qzScore').textContent=`punteggio ${right} / ${ans.filter(x=>x!=null).length}`;
+ $('#qzNum').textContent=`domanda ${i+1} di ${Q.length}`;$('#qzT').textContent=q.t;$('#qzQ').innerHTML=q.q;
+ $('#qzOpts').innerHTML=q.opts.map((o,k)=>`<button class="opt ${a!=null?(k===q.ok?'right':k===a?'wrong':''):''}" data-o="${k}" ${a!=null?'disabled':''}><span class="k">${k+1}</span><span>${esc(o)}</span></button>`).join('');
+ $('#qzFb').innerHTML=a==null?'':`<div class="${a===q.ok?'why fb-ok':'err'}"><b>${a===q.ok?'Giusto!':'Non proprio: la risposta corretta è la '+(q.ok+1)}</b>${q.exp}</div>`;
+ const last=i===Q.length-1;$('#qzNext').disabled=a==null||last;$('#qzNext').textContent=last&&a!=null?`Fine: ${right} / ${Q.length}`:'Domanda successiva ›';
+ if(q.sim&&a!=null){$('#qzVisCtl').hidden=false;const iv=q.sim;
+  LogicSim($('#qzVis'),$('#qzVisCtl'),{aria:'Simulazione INT_DLX',...INTV[q.iv].spec(iv)}).restart()}
+ else{$('#qzVis').innerHTML='';$('#qzVisCtl').hidden=true}}
+function qzAnswer(k){const q=QZ.Q[QZ.i];if(QZ.ans[QZ.i]!=null||k<0||k>=q.opts.length)return;QZ.ans[QZ.i]=k;drawQuiz()}
+$('#qzOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(b)qzAnswer(+b.dataset.o)};
+$('#qzDots').onclick=e=>{const b=e.target.closest('[data-q]');if(b&&!b.disabled){QZ.i=+b.dataset.q;drawQuiz()}};
+$('#qzNext').onclick=()=>{if(QZ.i<QZ.Q.length-1){QZ.i++;drawQuiz()}};
+$('#qzNew').onclick=newQuiz;
+document.addEventListener('keydown',e=>{if(slides[cur].id!=='s-quiz'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(/^[1-4]$/.test(e.key))qzAnswer(+e.key-1);else if(e.key==='Enter'&&!$('#qzNext').disabled){e.preventDefault();$('#qzNext').click()}});
+
+/* ===== INIT ===== */
+newQuiz();
+renderMap();beSt.go();drawHS();drawCy();setVariant('tog');drawH();lhi();drawEx();drawPaper();
+const i0=idxOf(location.hash.slice(1));go(i0>0?i0:0);
+}
+</script>
+</body>
+</html>
