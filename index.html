@@ -143,6 +143,9 @@ pre.paper{overflow:hidden}
 .mrow .use{background:var(--hi);border-color:var(--hi);color:#111}
 .mrow .bad{border:2.5px dashed var(--ad);color:var(--ad);background:color-mix(in srgb,var(--ad) 10%,var(--bg))}
 .mrow .spill{background:var(--ad);border-color:var(--ad);color:#fff}
+.dts td,.dts th{padding:6px 12px}
+.why .ln,.err .ln{font:600 15px 'JetBrains Mono',monospace;margin-top:3px}
+.why .ln.on{color:var(--hi)}
 /* bottom bar */
 #bar{position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom,0px));padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#1238d6;color:#fff;display:flex;align-items:center;gap:12px}
 #bar button.nav{width:44px;height:42px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font:700 20px Inter;cursor:pointer;flex:none}
@@ -205,8 +208,9 @@ pre.paper{overflow:hidden}
       <label class="f">Esame<select class="in" id="preset"></select></label>
       <div class="row" id="custom" hidden><label class="f">EPROM (MB)<input class="hx" id="cE" value="1600"></label><label class="f">RAM (MB)<input class="hx" id="cR" value="2048"></label></div>
       <div class="bits" id="mapBits"></div>
-      <p class="cap" id="mapCap"></p>
-      <table class="dt" id="mapTbl"></table>
+      <p class="cap" id="mapCap" style="min-height:0"></p>
+      <div class="why" id="mapWhy"></div>
+      <table class="dt dts" id="mapTbl"></table>
     </div>
   </div>
 </section>
@@ -216,7 +220,7 @@ pre.paper{overflow:hidden}
   <div class="hd"><h2>Passo 2 · Il decoder</h2><p>Ogni CS è un AND dei soli bit alti che servono (il pallino = bit negato, <span class="sig">*</span>). Clicca gli ingressi o una riga della tabella e guarda il segnale propagarsi.</p></div>
   <div class="body c2">
     <div class="col"><div id="decSim"></div><div class="row" id="decCtl"></div></div>
-    <div class="col"><p class="cap" id="decCap"></p><div id="decTT"></div></div>
+    <div class="col"><p class="cap" id="decCap" style="min-height:0"></p><div class="why" id="decWhy"></div><div id="decTT"></div></div>
   </div>
 </section>
 
@@ -251,7 +255,8 @@ pre.paper{overflow:hidden}
   <div class="body c2">
     <div class="col"><div id="cyFig"></div></div>
     <div class="col">
-      <div class="panel"><div style="font:700 24px 'Space Grotesk';margin-bottom:6px" id="cyT"></div><p class="cap" id="cyTxt"></p></div>
+      <div style="font:700 24px 'Space Grotesk'" id="cyT"></div><p class="cap" id="cyTxt" style="min-height:0"></p>
+      <div class="why" id="cyWhy"></div>
       <div class="row"><button class="btn" id="cyPrev">‹ Indietro</button><button class="btn pri" id="cyNext">Passo successivo ›</button></div>
       <table class="tt" id="cyTT"></table>
     </div>
@@ -267,7 +272,7 @@ pre.paper{overflow:hidden}
       <div id="ffFig"></div>
       <div class="row"><button class="btn pri" id="ffClk">Passo successivo · fronte MEMRD*</button><button class="btn" id="ffRst">RESET</button></div>
     </div>
-    <div class="col"><p class="cap" id="ffCap"></p><table class="tt" id="ffTT"></table><div class="row" id="ffHist" style="gap:6px"></div></div>
+    <div class="col"><p class="cap" id="ffCap" style="min-height:0"></p><div class="why" id="ffWhy"></div><table class="tt" id="ffTT"></table><div class="row" id="ffHist" style="gap:6px"></div></div>
   </div>
 </section>
 
@@ -276,7 +281,7 @@ pre.paper{overflow:hidden}
   <div class="hd"><h2>Comparatore EQUAL</h2><p>"I due byte sono identici" = 8 XNOR bit a bit, poi un AND a 8 ingressi. Clicca i bit di BD[23..16] e BD[31..24].</p></div>
   <div class="body c2">
     <div class="col"><div id="eqSim"></div></div>
-    <div class="col"><div class="row"><button class="btn" id="eqSame">Byte uguali</button><button class="btn" id="eqRnd">Byte casuali</button></div><div class="row" id="eqCtl"></div><p class="cap" id="eqCap"></p><div id="eqTT"></div></div>
+    <div class="col"><div class="row"><button class="btn" id="eqSame">Byte uguali</button><button class="btn" id="eqRnd">Byte casuali</button></div><div class="row" id="eqCtl"></div><p class="cap" id="eqCap" style="min-height:0"></p><div class="why" id="eqWhy"></div><div id="eqTT"></div></div>
   </div>
 </section>
 
@@ -284,7 +289,7 @@ pre.paper{overflow:hidden}
 <section class="slide" id="s-int" data-t="La logica di INT_DLX">
   <div class="hd"><h2>Passo 5 · INT_DLX</h2><p>Il DLX va interrotto solo quando <b>tutte le porte del prossimo trasferimento</b> sono pronte. Clicca gli ingressi o una riga della tabella.</p></div>
   <div class="body c2">
-    <div class="col"><div id="intSim"></div><div class="row" id="intCtl"></div><p class="cap" id="intCap"></p></div>
+    <div class="col"><div id="intSim"></div><div class="row" id="intCtl"></div><p class="cap" id="intCap" style="min-height:0"></p><div class="why" id="intWhy"></div></div>
     <div class="col"><div id="intTT"></div></div>
   </div>
 </section>
@@ -299,7 +304,8 @@ pre.paper{overflow:hidden}
     </div>
     <div class="col">
       <div class="regs" id="hRegs"></div>
-      <p class="cap" id="hBus"></p>
+      <p class="cap" id="hBus" style="min-height:0"></p>
+      <div class="why" id="hWhy"></div>
       <div class="panel"><b style="font:700 19px 'Space Grotesk'">LHI + offset</b> <span class="stat">offset con segno: se ≥ 8000h la parte alta sale di 1</span>
         <div class="row" style="margin-top:8px"><input class="hx" id="lhiIn" value="F4202220" style="width:8em" aria-label="Indirizzo"><button class="btn" data-lhi="F4202220">3 feb 26</button><button class="btn" data-lhi="80000004">8 gen 25</button><button class="btn" data-lhi="80000040">23 dic 25</button><button class="btn" data-lhi="C0000003">16 gen 26</button></div>
         <pre class="paper" id="lhiOut" style="margin-top:10px;font-size:16px"></pre></div>
@@ -311,7 +317,7 @@ pre.paper{overflow:hidden}
 <section class="slide" id="s-exam" data-t="La rete del 3 febbraio in moto">
   <div class="hd"><h2>La rete completa del 3 febbraio 2026</h2><p>Se i due byte letti sono uguali, al trasferimento dopo la porta in output riceve il byte letto prima. Imposta i dati e avanza fase per fase.</p></div>
   <div class="body" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)">
-    <div class="col"><div id="exFig"></div><p class="cap" id="exCap"></p></div>
+    <div class="col"><div id="exFig"></div><p class="cap" id="exCap" style="min-height:0"></p><div class="why" id="exWhy"></div></div>
     <div class="col">
       <div class="row"><label class="f">IN_0 (hex)<input class="hx" id="exA" value="3A"></label><label class="f">IN_1 (hex)<input class="hx" id="exB" value="7F"></label><button class="btn" id="exEq" style="align-self:end">Uguali</button><button class="btn" id="exNe" style="align-self:end">Diversi</button></div>
       <div class="row"><button class="btn pri" id="exNext">Passo successivo ›</button><button class="btn" id="exAck">EXT #2: ACK</button><button class="btn" id="exRst">RESET</button></div>
@@ -495,6 +501,11 @@ function drawMap(){const W=720,H=640,T=16,B=16,bx=150,bw=90,y=a=>T+(1-a/4096)*(H
  $('#mapFig').innerHTML=s+'</svg>';
  $('#mapBits').innerHTML=AB.slice(0,L.k).map((v,i)=>`<button class="bit ${v?'on':''}" data-b="${i}" aria-label="BA${31-i} = ${v}"><span>BA${31-i}</span><b>${v}</b></button>`).join('');
  $('#mapCap').innerHTML=`Bit <span class="sig">${p}</span> → zona <span class="sig">${rng(qb,qs)}</span>: risponde <b>${dv?dv.n:'nessuno'}</b>${dv?` (CS = <span class="sig">${dv.expr}</span>)`:''}.`;
+ let mw;const sb=sg2=>`<span class="sig">${sg2}</span>`;
+ if(!dv)mw=`<b>Zona libera</b>Nessun blocco ha indirizzi che iniziano con ${sb(p)}: nessun CS si attiva e il DLX leggerebbe un valore indefinito.`;
+ else if(dv.t==='P')mw=`<b>Perché qui ci sono le porte</b>${rng(dv.b,dv.s)}h è il buco libero più grande. Le porte usano pochi indirizzi, ma il loro CS controlla solo ${sb(dv.q)}: rispondono in tutto il buco (alias), e va bene perché lì non c'è altro.`;
+ else{const part=qs<dv.s;mw=`<b>Perché risponde ${dv.n}</b>${dv.n} è grande ${sz(dv.s)} e parte da un multiplo della sua taglia, quindi tutti i suoi indirizzi iniziano con ${sb(dv.prefix)}. Per distinguerlo dagli altri blocchi bastano i primi ${dv.q.length} bit, ${sb(dv.q)}: è la decodifica semplificata.`+(part?` Gli altri bit accesi scelgono solo una parte di ${dv.n}.`:qs>dv.s?` La zona ${sb(p)} (${sz(qs)}) è più grande del blocco (${sz(dv.s)}): ${dv.n} risponde anche nel resto della zona (alias), dove non c'è nient'altro.`:'')+(dv.t==='E'&&dv.b===0?' Sta in basso perché al RESET e a ogni interrupt il DLX esegue da 00000000h.':'')}
+ $('#mapWhy').innerHTML=mw;
  $('#mapTbl').innerHTML='<thead><tr><th>Blocco</th><th>Indirizzi</th><th>Banchi</th></tr></thead><tbody>'+[...L.blocks].sort((a,b)=>b.b-a.b).map(d=>`<tr><td class="sig">${d.n}</td><td class="mono">${rng(d.b,d.s)}h</td><td>${d.t==='P'?'porte':'4 × '+sz(d.s/4)}</td></tr>`).join('')+'</tbody>'}
 $('#mapBits').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;AB[+b.dataset.b]^=1;drawMap();if(decSim){const o={};o['b'+b.dataset.b]=AB[+b.dataset.b];decSim.set(o)}};
 
@@ -510,7 +521,9 @@ function buildDec(){const k=L.k,devs=[...L.blocks].sort((a,b)=>b.b-a.b);const no
   onInput:(id,v)=>{AB[+id.slice(1)]=v;drawMap()},
   after:sim=>{const ins=[...Array(k)].map((_,i)=>'b'+i);
    if(k<=4)truth($('#decTT'),sim,ins,ins.map((_,i)=>'BA'+(31-i)),r=>{const p=r.join(''),d=L.blocks.find(x=>p.startsWith(x.q));return{cells:[d?d.n:'—']}},['CS attivo']);else $('#decTT').innerHTML='';
-   const d=devAt();$('#decCap').innerHTML=sim.done()?`Indirizzo che inizia con <span class="sig">${prefixStr()}</span>: si accende <b>${d?'CS_'+d.n:'nessun CS'}</b>. Sul foglio: <span class="sig">CS_${d?d.n:'…'}_i = ${d?d.expr:'…'}·BEi</span>`:'Il segnale sta attraversando le porte…'}})}
+   const d=devAt();
+   $('#decWhy').innerHTML=sim.done()?`<b>Perché si accende ${d?'solo CS_'+d.n:'nessun CS'}</b>Un AND vale 1 solo se <i>tutti</i> i suoi ingressi valgono 1; il pallino inverte i bit che devono valere 0.`+devs.map(o=>{const i=[...o.q].findIndex((c,j)=>+c!==AB[j]);return`<div class="ln ${i<0?'on':''}">CS_${o.n}: serve ${o.q} → ${i<0?'tutti giusti, AND = 1':`BA${31-i} = ${AB[i]}, serve ${o.q[i]} → 0`}</div>`}).join(''):'<b>Propagazione</b>Il segnale attraversa prima gli ingressi, poi le porte AND.';
+   $('#decCap').innerHTML=sim.done()?`Indirizzo che inizia con <span class="sig">${prefixStr()}</span>: si accende <b>${d?'CS_'+d.n:'nessun CS'}</b>. Sul foglio: <span class="sig">CS_${d?d.n:'…'}_i = ${d?d.expr:'…'}·BEi</span>`:'Il segnale sta attraversando le porte…'}})}
 
 /* ===== BYTE ENABLE ===== */
 const BE={a1:1,a0:0,sz:2};
@@ -633,6 +646,12 @@ function drawCy(){const p=cyP,oe=cyOE,on=(ps,needOE)=>ps.includes(p)&&(!needOE||
  s+=`<path class="w ${c([3],1)}" d="M835 345V240"/><text x="845" y="300" class="lb halo">D ← PREV</text>`;
  s+=`<path class="w ${d([3],1)}" d="M910 195H970"/><text x="918" y="186" class="lb halo">EXT</text>`;
  $('#cyFig').innerHTML=s+'</svg>';$('#cyT').textContent='Fase '+(p+1)+' / 5 · '+cyTx[p][0];$('#cyTxt').textContent=cyTx[p][1]+(p===3&&!oe?' Con OE = 0 la porta output resta ferma.':'');
+ const cw=[`Anche il fetch è una lettura (MEMRD = 1), ma dall'EPROM: CS_INPUT = 0, quindi porte e FFD restano fermi. Per questo ogni pezzo della rete è filtrato con CS_INPUT.`,
+  `L'indirizzo dice al decoder chi parla, i BE quali lane: half-word a offset 2 → i byte delle due porte viaggiano su BD[31..16].`,
+  oe?`CS_OUT = CS_INPUT·OE = 1: in questo trasferimento anche la porta in output partecipa.`:`CS_OUT = CS_INPUT·OE = 0: la rete ha deciso (OE = 0) che stavolta l'output non viene scritto.`,
+  oe?`Una sola LHU fa tre cose: legge IN_0 e IN_1 e scrive l'output, perché il suo WR è MEMRD. Il dato per l'output non viene da BD (lì ci sono i byte letti) ma da PREV.`:`La lettura avviene normalmente; MEMRD arriva anche al WR dell'output, ma senza CS la porta ignora il segnale.`,
+  `Il fronte di MEMRD* è l'istante in cui i dati su BD sono sicuramente stabili: i FFD li salvano ora, così al trasferimento dopo PREV contiene "il byte letto prima".`][p];
+ $('#cyWhy').innerHTML='<b>Perché</b>'+esc(cw);
  $('#cyPrev').disabled=p===0;$('#cyNext').disabled=p===4;
  const v={CS_INPUT:p>=2?1:0,MEMRD:p===3?1:0,OE:oe,'CS_OUT = CS_INPUT·OE':p>=2?oe:0,'WR_OUT = MEMRD':p===3?1:0};
  $('#cyTT').innerHTML='<thead><tr><th style="text-align:left">Segnale</th><th>Valore</th></tr></thead><tbody>'+Object.entries(v).map(([k,x])=>`<tr class="${x?'cur':''}"><td style="text-align:left">${k}</td><td>${x}</td></tr>`).join('')+'</tbody>'}
@@ -658,6 +677,10 @@ function drawFF(tick){const V=FV[ffv],n=V.nx(ffQ),D=ffCS?n:ffQ;
  s+=`<polyline points="370,200 384,210 370,220" fill="none" stroke="#111" stroke-width="2.5"/><path class="w ${tick?'w1':'w0'}" d="M305 210H370"/><text x="300" y="250" class="lb">MEMRD*</text>`;
  s+=`<path class="w wd" d="M600 112H800"/><text x="630" y="98" style="font-size:24px;fill:var(--co)">${V.f(ffQ)}</text><text x="630" y="140" class="lb">${V.ql}</text>`;
  $('#ffFig').innerHTML=s+'</svg>';$('#ffCap').textContent=V.cap;
+ const last=ffH.length?ffH[ffH.length-1]:null;
+ $('#ffWhy').innerHTML=(ffCS?`<b>CS_INPUT = 1 → il MUX passa l'ingresso 1</b>È una lettura delle porte: D = ${V.f(n)}, quindi al prossimo fronte di MEMRD* Q passa da ${V.f(ffQ)} a ${V.f(n)}${ffv==='reg'?' (il byte sul bus viene congelato)':''}.`
+  :`<b>CS_INPUT = 0 → il MUX ricircola Q</b>D = Q = ${V.f(ffQ)}: il fronte di MEMRD* arriva lo stesso (fetch, letture dalla RAM…) ma Q non cambia. Senza MUX ogni lettura del programma cambierebbe lo stato.`)
+  +(tick&&last?`<div class="ln on">fronte appena dato: ${last.cs?'CS=1, Q aggiornato':'CS=0, Q invariato'} → Q = ${last.q}</div>`:'');
  let t;if(ffv==='tog')t=`<thead><tr><th>CS_INPUT</th><th>Q</th><th class="sep">D (prossimo Q)</th></tr></thead><tbody>${[[0,0],[0,1],[1,0],[1,1]].map(([c,q])=>`<tr class="${c===ffCS&&q===ffQ?'cur':''}"><td>${c}</td><td>${q}</td><td class="sep">${c?1-q:q}</td></tr>`).join('')}</tbody>`;
  else if(ffv==='reg')t=`<thead><tr><th>CS_INPUT</th><th class="sep">D (prossimo PREV)</th></tr></thead><tbody><tr class="${ffCS?'':'cur'}"><td>0</td><td class="sep">PREV (tiene ${b2(ffQ)})</td></tr><tr class="${ffCS?'cur':''}"><td>1</td><td class="sep">BD[23..16] = ${b2(ffBD)}</td></tr></tbody>`; $('#ffTT').innerHTML=t;$('#ffHist').innerHTML=ffH.map(h=>`<span class="sig" style="padding:4px 8px;border-radius:6px;background:${h.cs?'var(--hi)':'var(--zone)'};color:${h.cs?'#111':'var(--ink)'}">${h.cs?'CS=1':'CS=0'} → ${h.q}</span>`).join('')}
 $('#ffFig').onclick=e=>{if(e.target.closest('[data-cs]')){ffCS^=1;drawFF()}};
@@ -671,7 +694,11 @@ eqNodes.push({id:'A',t:'and',ins:[...Array(8)].map((_,i)=>'x'+i),x:470,y:154,h:1
 const eqSim=LogicSim($('#eqSim'),$('#eqCtl'),{vb:[760,470],nodes:eqNodes,aria:'Comparatore a 8 bit',after:sim=>{
  const A=[...Array(8)].reduce((p,_,i)=>p|(sim.vals['a'+i]<<i),0),B=[...Array(8)].reduce((p,_,i)=>p|(sim.vals['b'+i]<<i),0);
  $('#eqTT').innerHTML=`<table class="tt"><thead><tr><th>bit i</th><th>BD[16+i]</th><th>BD[24+i]</th><th class="sep">XNOR</th></tr></thead><tbody>${[7,6,5,4,3,2,1,0].map(i=>{const x=1-(sim.vals['a'+i]^sim.vals['b'+i]);return`<tr class="${sim.done()&&!x?'cur':''}"><td>${i}</td><td>${sim.vals['a'+i]}</td><td>${sim.vals['b'+i]}</td><td class="sep">${sim.known('x'+i)?x:'?'}</td></tr>`}).join('')}</tbody></table>`;
- $('#eqCap').innerHTML=`IN_0 = <span class="sig">${b2(A)}</span>, IN_1 = <span class="sig">${b2(B)}</span> → ${sim.done()?(A===B?'<b>EQUAL = 1</b>: tutti gli XNOR a 1.':'<b>EQUAL = 0</b>: le righe evidenziate sono i bit diversi.'):'propagazione in corso…'}`}});
+ const diff=[7,6,5,4,3,2,1,0].filter(i=>sim.vals['a'+i]!==sim.vals['b'+i]);
+ $('#eqWhy').innerHTML=!sim.done()?'<b>Propagazione</b>Prima si calcolano gli 8 XNOR, poi l\'AND che li raccoglie.'
+  :diff.length?`<b>Perché EQUAL = 0</b>Un XNOR vale 1 solo se i suoi due bit sono uguali, e all'AND basta un solo 0 per uscire 0. Qui ${diff.length===1?'c\'è 1 bit diverso':'ci sono '+diff.length+' bit diversi'}:`+diff.slice(0,3).map(i=>`<div class="ln">bit ${i}: BD${16+i} = ${sim.vals['a'+i]}, BD${24+i} = ${sim.vals['b'+i]} → XNOR = 0</div>`).join('')+(diff.length>3?`<div class="ln">… e altri ${diff.length-3}</div>`:'')
+  :`<b>Perché EQUAL = 1</b>Ogni XNOR vale 1 quando i suoi due bit sono uguali. Gli 8 bit coincidono tutti, quindi gli 8 ingressi dell'AND sono a 1.`;
+ $('#eqCap').innerHTML=`IN_0 =<span class="sig">${b2(A)}</span>, IN_1 = <span class="sig">${b2(B)}</span> → ${sim.done()?(A===B?'<b>EQUAL = 1</b>: tutti gli XNOR a 1.':'<b>EQUAL = 0</b>: le righe evidenziate sono i bit diversi.'):'propagazione in corso…'}`}});
 const eqSet=(A,B)=>{const o={};for(let i=0;i<8;i++){o['a'+i]=(A>>i)&1;o['b'+i]=(B>>i)&1}eqSim.set(o)};
 $('#eqSame').onclick=()=>{const v=Math.floor(Math.random()*256);eqSet(v,v)};$('#eqRnd').onclick=()=>eqSet(Math.floor(Math.random()*256),Math.floor(Math.random()*256));
 
@@ -684,17 +711,29 @@ const intSim=LogicSim($('#intSim'),$('#intCtl'),{vb:[820,310],aria:'Rete INT_DLX
  after:sim=>{truth($('#intTT'),sim,['I0','I1','IO','OE'],['IN_0','IN_1','OUT','OE'],r=>{const z=(r[0]&r[1]&(1-r[3]))|(r[0]&r[1]&r[2]&r[3]);return{cells:[z]}},['INT_DLX']);
   const v=sim.vals;let t;if(!sim.done())t='Il segnale sta attraversando le porte…';else if(!(v.I0&&v.I1))t='Manca un byte in input: la lettura a 16 bit deve prenderli entrambi, si aspetta.';
   else if(!v.OE)t='L\'output non partecipa al prossimo trasferimento: INT_OUTPUT viene ignorato.';else if(!v.IO)t='Serve l\'output ma è ancora piena: se il DLX leggesse ora il dato andrebbe perso.';else t='Tutte e tre pronte: una sola LHU legge, scrive e fa avanzare la rete.';
-  $('#intCap').textContent=t}});
+  $('#intCap').textContent=t;
+  const t1=v.I0&v.I1&(1-v.OE),t2=v.I0&v.I1&v.IO&v.OE;
+  $('#intWhy').innerHTML=sim.done()?`<b>Perché INT_DLX = ${t1|t2}</b>OE dice cosa farà il prossimo trasferimento: con OE = 0 si legge e basta, con OE = 1 si legge e si scrive l'output.`
+   +`<div class="ln ${t1?'on':''}">IN_0·IN_1·OE* = ${v.I0}·${v.I1}·${1-v.OE} = ${t1}  (solo lettura)</div><div class="ln ${t2?'on':''}">IN_0·IN_1·OUT·OE = ${v.I0}·${v.I1}·${v.IO}·${v.OE} = ${t2}  (lettura + scrittura)</div>`:'<b>Propagazione</b>Prima la NOT su OE, poi i due AND, infine l\'OR.'}});
 
 /* ===== HANDLER ===== */
-const HC=[[['LHI R20,0x6000','R20 = 60000000h',{R20:0x60000000},'Nessun ciclo di bus: LHI carica i 16 bit alti.'],['LHU R21,0x0002(R20)','legge le porte',{R21:0x4242},'Lettura a 60000002h (BE3·BE2): CS_INPUT; la rete scrive l\'output nello stesso ciclo.'],['LHI R20,0xF420','R20 = F4200000h',{R20:0xF4200000},'Nessun ciclo di bus.'],['SH R21,0x2220(R20)','scrive a F4202220h',{},'Scrittura in RAM, BE3·BE2, MEMWR.'],['RFE','ritorno',{},'PC ← IAR: riprende il programma interrotto.']],
+const HC=[[['LHI R20,0x6000','R20 = 60000000h',{R20:0x60000000},'Nessun ciclo di bus: LHI carica i 16 bit alti.'],['LHU R21,0x0002(R20)','legge le porte',{R21:0x4242},'Lettura a 60000002h (BE3·BE2): CS_INPUT; la rete scrive l\'output nello stesso ciclo.'],['LHI R20,0xF420','R20 = F4200000h',{R20:0xF4200000},'Nessun ciclo di bus.'],['SH R21,0x2220(R20)','scrive a F4202220h',{},'Scrittura in RAM a F4202220h (offset mod 4 = 0 → BE1·BE0), MEMWR.'],['RFE','ritorno',{},'PC ← IAR: riprende il programma interrotto.']],
  [['LHI R20,0x7000','R20 = 70000000h',{R20:0x70000000},'Nessun ciclo di bus.'],['LHU R21,0x0000(R20)','16 bit dalle porte',{R21:0xA53C},'Lettura a 70000000h, BE1·BE0.'],['SB R0,0x0002(R20)','reset P_PREMUTO',{},'Scrittura dummy: genera RESET_P = …·BE2·MEMWR.'],['LHI R20,0x8000','R20 = 80000000h',{R20:0x80000000},'Nessun ciclo di bus.'],['SH R21,0x0004(R20)','scrive a 80000004h',{},'Scrittura in RAM.'],['RFE','ritorno',{},'PC ← IAR.']],
  [['LHI R20,0x4000','R20 = 40000000h',{R20:0x40000000},'Nessun ciclo di bus.'],['LBU R21,0x0003(R20)','legge OE',{R21:0},'Lettura a 40000003h: CS_READ_STATUS, OE arriva su BD24.'],['BNEQZ R21,output','OE=1 → output',{},'R21 = 0: nessun salto, tocca all\'input.'],['LHI R22,0x8000','R22 = 80000000h',{R22:0x80000000},'Nessun ciclo di bus.'],['LHU R21,0x0000(R20)','16 bit dalle porte',{R21:0x3C5A},'Lettura a 40000000h, BE1·BE0.'],['SH R21,0x0040(R22)','scrive a 80000040h',{},'Scrittura in RAM.'],['RFE','ritorno',{},'PC ← IAR.'],['SB R0,0x0002(R20)','output: dummy',{},'Scrittura a 40000002h: CS_OUTPUT, la porta prende SAMPLED_XOR.'],['RFE','ritorno',{},'PC ← IAR.']]];
+const LHIW=h=>`Un'istruzione DLX non può contenere un indirizzo a 32 bit: LHI mette ${h}h nei 16 bit alti del registro, poi l'offset (16 bit con segno) di load/store aggiunge i 16 bassi.`,RFEW='RFE riporta il PC all\'indirizzo salvato in IAR e riprende il programma interrotto. Senza RFE il DLX continuerebbe a eseguire quello che trova dopo.';
+const HW=[[LHIW('6000'),'Una sola lettura a 16 bit prende entrambe le porte: stesso CS_INPUT, lane BD[31..16] (BE3·BE2). Nello stesso ciclo la rete scrive l\'output (WR = MEMRD) e aggiorna OE e PREV.',
+  'R20 si riusa per la destinazione F4202220h: la parte bassa 2220h è < 8000h, quindi l\'offset è positivo e la parte alta resta F420h.','Salva in RAM i 16 bit appena letti. R20–R25 si possono usare senza salvarli, per convenzione del corso.',RFEW],
+ [LHIW('7000'),'Legge insieme le due porte a 70000000h: 16 bit su BD[15..0] con BE1·BE0.','Scrittura "dummy": il dato (R0 = 0) non conta, serve solo a generare RESET_P = …·BE2·MEMWR, che azzera il FFD del pulsante P.',
+  LHIW('8000'),'Salva in RAM a 80000004h i 16 bit letti.',RFEW],
+ [LHIW('4000'),'C\'è un solo handler per input e output: prima bisogna sapere a chi tocca. LBU a 40000003h attiva CS_READ_STATUS; i buffer 3-state mettono 0 su BD[31..25] e OE su BD24, quindi R21 = OE.',
+  'Se OE = 1 tocca all\'output e si salta a "output". Qui R21 = 0: si prosegue con l\'input.','Serve un secondo registro per la destinazione, perché R20 punta ancora alle porte e verrà usato subito dopo.',
+  'Legge IN_0 e IN_1 insieme (BE1·BE0). Nello stesso ciclo la rete salva lo XOR in SAMPLED_XOR e il toggle QR cambia: ora OE = 1.','Salva in RAM a 80000040h i 16 bit letti.',RFEW,
+  'Ramo output: la scrittura dummy genera CS_OUTPUT e MEMWR. La porta prende il dato da SAMPLED_XOR (la rete), non da R0. Il toggle QW cambia e OE torna a 0.',RFEW]];
 let hS=0,hI=0;
 function drawH(){const code=HC[hS];$('#hCode').innerHTML=code.map((c,i)=>`<div class="${i===hI?'cur':''}" data-h="${i}"><span class="a">${hx(i*4)}</span><span><span class="k">${c[0]}</span> <span class="c">; ${c[1]}</span></span></div>`).join('');
  const regs={R20:0,R21:0,R22:0};for(let i=0;i<=hI;i++)Object.assign(regs,code[i][2]);
  $('#hRegs').innerHTML=Object.entries(regs).map(([k,v])=>`<div class="reg"><small>${k}</small><b>${hx(v)}</b></div>`).join('')+`<div class="reg"><small>PC</small><b>${code[hI][0]==='RFE'?'← IAR':hx(hI*4)}</b></div>`;
- $('#hBus').textContent=code[hI][3];$('#hPrev').disabled=hI===0;$('#hNext').disabled=hI===code.length-1}
+ $('#hBus').textContent=code[hI][3];$('#hWhy').innerHTML='<b>Perché</b>'+esc(HW[hS][hI]);$('#hPrev').disabled=hI===0;$('#hNext').disabled=hI===code.length-1}
 $('#hCode').onclick=e=>{const d=e.target.closest('[data-h]');if(d){hI=+d.dataset.h;drawH()}};
 $('#hSel').onchange=e=>{hS=+e.target.value;hI=0;drawH()};$('#hNext').onclick=()=>{hI=Math.min(HC[hS].length-1,hI+1);drawH()};$('#hPrev').onclick=()=>{hI=Math.max(0,hI-1);drawH()};
 function lhi(){let a=parseInt($('#lhiIn').value,16);if(isNaN(a)){$('#lhiOut').textContent='Indirizzo non valido';return}a=a>>>0;let hi=a>>>16,lo=a&0xFFFF;const neg=lo>=0x8000,h4=n=>n.toString(16).toUpperCase().padStart(4,'0');let off=lo;if(neg){hi=(hi+1)&0xFFFF;off=lo-0x10000}
@@ -723,6 +762,13 @@ function drawEx(){const p=EX.ph,rd=p===1,eqK=p>=1,oe=EX.oe;const w=v=>v?'w1':'w0
  s+=`<text x="733" y="160" class="lb" style="fill:#111">CS</text><text x="812" y="160" class="lb" style="fill:#111">WR</text>`;
  s+=`<circle class="lampc ${p===0&&exInt()?'on':''}" cx="716" cy="285" r="12"/><text x="736" y="291" class="halo">INT_DLX = ${exInt()}</text>`;
  $('#exFig').innerHTML=s+'</svg>';$('#exCap').textContent=EX.msg||exCaps[p];
+ let xw;
+ if(p===0)xw=!oe?`OE = 0: il prossimo trasferimento è solo una lettura, quindi basta che le porte in input siano pronte. INT_OUTPUT non conta.`
+  :EX.ready?`OE = 1: il prossimo trasferimento scrive anche l'output, quindi serve INT_OUTPUT = 1 (porta vuota). Lo è: INT_DLX = 1.`
+  :`OE = 1 ma l'output è ancora piena (EXT #2 non ha dato ACK): INT_DLX = 0 e il DLX aspetta. Se leggesse ora, il byte di PREV andrebbe perso.`;
+ else if(p===1)xw=`EQUAL confronta i due byte mentre sono sul bus: ${EX.eq?'sono uguali → EQUAL = 1':'sono diversi → EQUAL = 0'}. `+(oe?`Con OE = 1 la porta output scrive PREV (${b2(EX.prev)}) nello stesso ciclo: CS = CS_INPUT·OE, WR = MEMRD.`:`Con OE = 0 l'output non viene scritto in questo trasferimento.`);
+ else xw=`Sul fronte di MEMRD* i FFD salvano: OE ← EQUAL = ${oe} decide se il <i>prossimo</i> trasferimento scriverà l'output; PREV ← IN_0 = ${b2(EX.prev)} è il byte che in quel caso verrà inviato.`;
+ $('#exWhy').innerHTML='<b>Perché</b>'+xw;
  $('#exAck').disabled=!!EX.ready;
  $('#exLog').innerHTML='<thead><tr><th>#</th><th>IN_0</th><th>IN_1</th><th>EQ</th><th>OE</th><th class="sep">output riceve</th></tr></thead><tbody>'+(EX.log.length?EX.log.slice(-8).map(r=>`<tr class="${r.out!=null?'cur':''}"><td>${r.n}</td><td>${b2(r.a)}</td><td>${b2(r.b)}</td><td>${r.eq}</td><td>${r.oe}</td><td class="sep">${r.out!=null?b2(r.out):'—'}</td></tr>`).join(''):'<tr><td colspan="6">nessun trasferimento ancora</td></tr>')+'</tbody>'}
 $('#exNext').onclick=()=>{EX.msg='';
