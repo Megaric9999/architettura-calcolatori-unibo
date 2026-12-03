@@ -97,6 +97,15 @@ svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:r
 .step.done .n{background:var(--ok);color:#fff}
 .paper{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px 20px;font:500 17px/1.55 'JetBrains Mono',monospace;white-space:pre-wrap;margin:0}
 .why{border-left:5px solid var(--co);background:var(--zone);padding:12px 16px;border-radius:0 10px 10px 0}
+.trc{position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);display:grid;place-items:center;padding:40px 64px}
+.trc-box{width:min(1180px,100%);max-height:100%;overflow:auto;background:var(--paper);border:2px solid var(--co);border-radius:16px;padding:24px 32px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.trc-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.trc-hd h3{margin:0;font:700 30px 'Space Grotesk',sans-serif}
+.trc-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.trc-c h4{margin:0 0 6px;font:700 15px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--co)}
+.trc-c ul,.trc-c ol{margin:0;padding-left:20px;font-size:17px;line-height:1.45}
+.trc-c li{margin-bottom:8px}.trc-c b{color:var(--ink)}
+.trc-f{margin:14px 0 0;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
 .err{border-left:5px solid var(--ad);background:color-mix(in srgb,var(--ad) 10%,var(--bg));padding:12px 16px;border-radius:0 10px 10px 0}
 .why b,.err b{display:block;font:700 15px Inter;margin-bottom:2px}
 .why b{color:var(--co)}.err b{color:var(--ad)}
@@ -336,7 +345,31 @@ pre.paper{overflow:hidden}
       <pre class="paper" id="pPaper"></pre>
       <div class="why" id="pWhy"></div>
       <div class="err" id="pErr"></div>
-      <div class="row"><button class="btn" id="pPrev">‹ Step precedente</button><button class="btn pri" id="pNext">Step successivo ›</button></div>
+      <div class="row"><button class="btn" id="pPrev">‹ Step precedente</button><button class="btn pri" id="pNext">Step successivo ›</button><button class="btn" id="pTraccia" aria-haspopup="dialog" style="margin-left:auto">Leggi la traccia</button></div>
+    </div>
+  </div>
+  <div class="trc" id="pTrc" role="dialog" aria-modal="true" aria-labelledby="pTrcT" hidden>
+    <div class="trc-box">
+      <div class="trc-hd"><h3 id="pTrcT">La traccia · 23 dicembre 2025</h3><button class="btn" id="pTrcX">Chiudi ✕</button></div>
+      <div class="trc-c">
+        <section><h4>Il sistema</h4><ul>
+          <li>Processore DLX con <b>1 GB di EPROM</b> agli indirizzi bassi e <b>2560 MB di RAM</b> agli indirizzi alti.</li>
+          <li>Due porte in input, <b>INPUT_PORT_0</b> e <b>INPUT_PORT_1</b>, e una porta in output, <b>OUTPUT_PORT</b>: già progettate, da 8 bit, con protocollo di handshake.</li>
+          <li>Le due porte in input si usano solo insieme, con <b>letture contemporanee a 16 bit</b>.</li>
+        </ul></section>
+        <section><h4>Cosa deve fare</h4><ul>
+          <li>Dall'avvio e senza fine si alternano: <b>una lettura a 16 bit</b> dalle due porte in input, poi <b>una scrittura a 8 bit</b> su OUTPUT_PORT, prima della lettura successiva.</li>
+          <li>Il byte scritto è lo <b>XOR bit a bit</b> dei due byte letti nella lettura precedente, calcolato da <b>una rete logica</b>.</li>
+          <li>I 16 bit letti vanno salvati in memoria a <b>80000040h</b>.</li>
+          <li>Non sono valide le soluzioni che gestiscono l'alternanza letture/scritture solo via software, o che non fanno lo XOR in hardware.</li>
+        </ul></section>
+        <section><h4>Le domande</h4><ol type="a">
+          <li><b>Descrizione sintetica</b> della soluzione: criticità, dispositivi usati, indirizzi e segnali di chip-select.</li>
+          <li><b>Progetto</b>: espressioni di decodifica e range di indirizzi di memorie e porte, segnali e collegamenti con i bus.</li>
+          <li><b>Codice dell'interrupt handler</b>: i registri da R20 a R25 non vanno ripristinati.</li>
+        </ol></section>
+      </div>
+      <p class="trc-f">Riassunto delle richieste scritto per questa presentazione. Per il testo originale fa fede la traccia pubblicata dal docente sui canali del corso.</p>
     </div>
   </div>
 </section>
@@ -879,6 +912,10 @@ function drawPaper(){$('#pSteps').innerHTML=PS.map((s,i)=>`<button class="step $
  const s=PS[pI];$('#pPaper').textContent='— '+s[1]+' —\n'+s[2];$('#pWhy').innerHTML='<b>Perché</b>'+esc(s[3]);$('#pErr').innerHTML='<b>Errore tipico da evitare</b>'+esc(s[4]);
  $('#pPrev').disabled=pI===0;$('#pNext').disabled=pI===PS.length-1}
 $('#pSteps').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pI=+b.dataset.p;drawPaper()}};
+const trcSet=open=>{$('#pTrc').hidden=!open;(open?$('#pTrcX'):$('#pTraccia')).focus()};
+$('#pTraccia').onclick=()=>trcSet(true);$('#pTrcX').onclick=()=>trcSet(false);
+$('#pTrc').onclick=e=>{if(e.target.id==='pTrc')trcSet(false)};
+window.addEventListener('keydown',e=>{if($('#pTrc').hidden)return;if(e.key==='Escape'){e.preventDefault();trcSet(false)}e.stopPropagation()},true);
 $('#pPrev').onclick=()=>{pI=Math.max(0,pI-1);drawPaper()};$('#pNext').onclick=()=>{pI=Math.min(PS.length-1,pI+1);drawPaper()};
 
 /* ===== PATTERN ===== */
